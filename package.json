@@ -1,0 +1,39 @@
+{
+  "name": "caixa-split",
+  "version": "1.0.0",
+  "description": "Simulador de caixa com split payment da reforma tributária — veja o rombo dia a dia antes de 2027.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24.22.3"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsx watch src/server.ts",
+    "lint": "eslint src tests",
+    "postbuild": "cp -r src/panel dist/panel && cp -r data dist/data",
+    "start": "node dist/server.js",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fastify/helmet": "^13.0.2",
+    "@fastify/static": "^11.0.0",
+    "@fastify/swagger": "^9.5.0",
+    "better-sqlite3": "^12.4.1",
+    "fastify": "^5.6.1",
+    "fastify-type-provider-zod": "^6.1.0",
+    "zod": "^4.1.12"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.36.0",
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/node": "^24.5.2",
+    "eslint": "^9.36.0",
+    "tsx": "^4.20.5",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.44.1",
+    "vitest": "^4.1.12"
+  }
+}

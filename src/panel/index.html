@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'">
+  <title>caixa-split — Simulador de caixa com split payment</title>
+  <link rel="stylesheet" href="/panel/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">₢</span>
+      <div>
+        <h1>caixa-split</h1>
+        <p>Simulador de caixa com split payment da reforma tributária</p>
+      </div>
+    </div>
+    <div class="badge">LC 214/2025 · split a partir de 02/08/2027</div>
+  </header>
+
+  <div class="disclaimer" role="note">
+    <strong>Simulador informativo — não é consultoria tributária.</strong>
+    Os valores são uma projeção com as alíquotas de referência (CBS 11,2% + IBS 0,1% em 2027) e as
+    premissas editáveis em <code>data/tax-rates.json</code>. Confirme com o seu contador antes de decidir qualquer coisa.
+  </div>
+
+  <main class="layout">
+    <section class="card form-card" aria-label="Parâmetros da simulação">
+      <h2>Parâmetros da simulação</h2>
+
+      <label class="field">
+        <span>Chave de API (X-Api-Key)</span>
+        <input id="apiKey" type="password" autocomplete="off" placeholder="Cole a chave gerada no boot do servidor">
+        <small>Fica só no seu navegador (localStorage). Sem ela, a API devolve 401.</small>
+      </label>
+
+      <div class="grid-2">
+        <label class="field">
+          <span>Fase do split</span>
+          <select id="phase">
+            <option value="2027-08">Fase 1 — a partir de 02/08/2027 (Pix chave/QR estático, TED, TEF)</option>
+            <option value="2027-10">Fase 2 — a partir de 04/10/2027 (+ boleto, Pix dinâmico/automático)</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Dia de vencimento da guia (sem split)</span>
+          <input id="taxDueDay" type="number" min="1" max="28" value="25">
+        </label>
+      </div>
+
+      <fieldset class="fieldset">
+        <legend>Razão sintética de vendas</legend>
+        <div class="grid-2">
+          <label class="field">
+            <span>Data inicial</span>
+            <input id="startDate" type="date" value="2027-08-02" min="2027-01-01" max="2033-12-31">
+          </label>
+          <label class="field">
+            <span>Dias simulados (1–365)</span>
+            <input id="days" type="number" min="1" max="365" value="90">
+          </label>
+          <label class="field">
+            <span>Vendas por dia (média)</span>
+            <input id="dailySalesAvg" type="number" min="0.5" max="500" step="0.5" value="8">
+          </label>
+          <label class="field">
+            <span>Ticket médio (R$)</span>
+            <input id="avgSale" type="number" min="1" step="1" value="850">
+          </label>
+        </div>
+        <div class="grid-2">
+          <label class="field">
+            <span>Créditos sobre compras (% do imposto)</span>
+            <input id="creditRate" type="number" min="0" max="90" step="5" value="20">
+            <small>O excedente retido volta em até 3 dias úteis após a apuração mensal.</small>
+          </label>
+          <label class="field">
+            <span>Caixa inicial (R$)</span>
+            <input id="initialCash" type="number" min="0" step="100" value="50000">
+          </label>
+        </div>
+        <div class="mix">
+          <span class="mix-title">Mix de meios de pagamento (%)</span>
+          <div class="mix-grid" id="mixGrid"></div>
+          <small id="mixTotal"></small>
+        </div>
+      </fieldset>
+
+      <details class="csv-box">
+        <summary>Ou cole uma razão real em CSV (opcional)</summary>
+        <textarea id="csvInput" rows="5" placeholder="data,valor_centavos,meio_pagamento,reducao_percentual&#10;2027-08-02,150000,pix-chave,0&#10;2027-08-02,42000,ted,30"></textarea>
+        <small>Se houver CSV, ele substitui a razão sintética. Máx. 5000 linhas.</small>
+      </details>
+
+      <button id="runBtn" type="button">Rodar simulação</button>
+      <p id="error" class="error" hidden></p>
+    </section>
+
+    <section class="results" id="results" hidden aria-label="Resultado">
+      <div class="kpis" id="kpis"></div>
+
+      <div class="card chart-card">
+        <h2>Caixa dia a dia — com vs. sem split</h2>
+        <p class="chart-sub">A área entre as linhas é o rombo: o caixa que some do dia do pagamento até o vencimento da guia.</p>
+        <canvas id="chart" width="900" height="380" aria-label="Gráfico do caixa dia a dia"></canvas>
+        <div class="legend">
+          <span><i class="swatch swatch-nosplit"></i>Sem split (imposto fica no caixa até a guia)</span>
+          <span><i class="swatch swatch-split"></i>Com split (imposto retido no pagamento)</span>
+          <span><i class="swatch swatch-gap"></i>Gap de capital de giro</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Gap de capital de giro por mês</h2>
+        <p class="chart-sub">Quanto de caixa a empresa precisa ter a mais em cada mês por causa do split.</p>
+        <canvas id="monthlyChart" width="900" height="260" aria-label="Gráfico do gap de capital de giro por mês"></canvas>
+      </div>
+
+      <div class="card">
+        <h2>Impacto mês a mês</h2>
+        <div class="table-wrap">
+          <table id="monthlyTable">
+            <thead>
+              <tr><th>Mês</th><th>Vendas brutas</th><th>Imposto retido</th><th>Imposto devido</th><th>Excedente devolvido</th><th>Recebido sem split</th><th>Recebido com split</th><th>Gap no fim do mês</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Premissas aplicadas</h2>
+        <ul id="assumptions" class="assumptions"></ul>
+        <p class="meta" id="meta"></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>caixa-split · dados tributários versionados em <code>data/tax-rates.json</code> (v2027.1) · API em <a href="/openapi.json">/openapi.json</a> · Simulação informativa — confirme com o seu contador.</p>
+  </footer>
+
+  <script src="/panel/app.js"></script>
+</body>
+</html>

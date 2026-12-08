@@ -1,0 +1,244 @@
+import fastifyHelmet from "@fastify/helmet";
+import fastifyStatic from "@fastify/static";
+import fastifySwagger from "@fastify/swagger";
+import Fastify, { type FastifyInstance } from "fastify";
+import {
+  hasZodFastifySchemaValidationErrors,
+  jsonSchemaTransform,
+  serializerCompiler,
+  validatorCompiler,
+  type ZodTypeProvider,
+} from "fastify-type-provider-zod";
+import { existsSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+function resolveTaxDataPath(configPath: string): string {
+  // 1) caminho explícito por env; 2) data/ na raiz do projeto (dev e Docker
+  //    quando copiado); 3) data/ junto ao build (postbuild copia para dist/).
+  const candidates = [
+    configPath,
+    join(__dirname, "..", "data", "tax-rates.json"),
+    join(__dirname, "data", "tax-rates.json"),
+  ];
+  for (const c of candidates) if (existsSync(c)) return c;
+  throw new Error(`Arquivo de alíquotas não encontrado: ${candidates.join(", ")}`);
+}
+import { loadConfig, type AppConfig } from "./config.js";
+import { CaixaSplitDb } from "./db.js";
+import { ApiError } from "./errors.js";
+import { apiRoutes } from "./routes/api.js";
+import { loadTaxData, type TaxData } from "./tax-data.js";
+
+export interface BuildAppOptions {
+  config?: AppConfig;
+  inMemoryDb?: boolean;
+  disableRateLimit?: boolean;
+}
+
+export interface BuiltApp {
+  app: FastifyInstance;
+  config: AppConfig;
+  db: CaixaSplitDb;
+  tax: TaxData;
+}
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+
+/** Rate limit simples em memória (janela fixa por chave de API). */
+function createRateLimiter(max: number, windowMs: number) {
+  const hits = new Map<string, { count: number; windowStart: number }>();
+  return (key: string): boolean => {
+    const now = Date.now();
+    const entry = hits.get(key);
+    if (!entry || now - entry.windowStart >= windowMs) {
+      hits.set(key, { count: 1, windowStart: now });
+      return true;
+    }
+    entry.count += 1;
+    return entry.count <= max;
+  };
+}
+
+export function buildApp(options: BuildAppOptions = {}): BuiltApp {
+  const config = options.config ?? loadConfig();
+  const tax = loadTaxData(resolveTaxDataPath(config.taxDataPath));
+  const db = new CaixaSplitDb(options.inMemoryDb ? ":memory:" : config.dbPath);
+
+  const app = Fastify({
+    logger: false,
+    bodyLimit: 1_048_576, // 1 MB — A20: limite de payload
+    connectionTimeout: 30_000,
+    requestTimeout: 30_000,
+  }).withTypeProvider<ZodTypeProvider>();
+  app.setValidatorCompiler(validatorCompiler);
+  app.setSerializerCompiler(serializerCompiler);
+
+  // Security headers (A7): CSP restritiva, sem unsafe-inline/unsafe-eval.
+  // O painel usa só arquivos estáticos próprios (sem CDN, sem inline).
+  void app.register(fastifyHelmet, {
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        scriptSrc: ["'self'"],
+        styleSrc: ["'self'"],
+        imgSrc: ["'self'", "data:"],
+        connectSrc: ["'self'"],
+        fontSrc: ["'self'"],
+        objectSrc: ["'none'"],
+        baseUri: ["'self'"],
+        frameAncestors: ["'none'"],
+      },
+    },
+    // A7: X-Frame-Options DENY (o padrão do Helmet é SAMEORIGIN).
+    frameguard: { action: "deny" },
+    crossOriginEmbedderPolicy: false,
+    crossOriginOpenerPolicy: { policy: "same-origin" },
+    referrerPolicy: { policy: "no-referrer" },
+  });
+
+  // OpenAPI 3.1 gerado a partir dos esquemas Zod das rotas.
+  void app.register(fastifySwagger, {
+    openapi: {
+      openapi: "3.1.0",
+      info: {
+        title: "caixa-split",
+        version: "1.0.0",
+        description:
+          "Simulador de caixa com split payment da reforma tributária (LC 214/2025). " +
+          "Mostra dia a dia quanto de caixa a empresa precisa antes do split chegar. " +
+          "Simulador informativo — não é consultoria tributária. Confirme com o seu contador.",
+      },
+      servers: [{ url: `http://localhost:${config.port}`, description: "Local" }],
+      components: {
+        securitySchemes: {
+          apiKey: {
+            type: "apiKey",
+            name: "X-Api-Key",
+            in: "header",
+            description: "Chave de API (CAIXA_SPLIT_API_KEY; gerada no primeiro boot se ausente).",
+          },
+        },
+      },
+      security: [{ apiKey: [] }],
+    },
+    transform: jsonSchemaTransform,
+  });
+
+  // Painel web (estático, sem build).
+  void app.register(fastifyStatic, {
+    root: join(__dirname, "panel"),
+    prefix: "/panel/",
+    decorateReply: false,
+  });
+
+  app.get("/", async (_request, reply) => reply.redirect("/panel/"));
+  app.get("/openapi.json", async () => app.swagger());
+
+  app.get("/health", async () => ({
+    status: "ok",
+    taxDataVersion: tax.version,
+    simulations: db.countSimulations(),
+  }));
+
+  // ---- autenticação: X-Api-Key em tudo sob /v1 (exceto /health) -----------
+  app.addHook("onRequest", async (request, _reply) => {
+    if (!request.url.startsWith("/v1/")) return;
+    if (request.url === "/v1/health" || request.url.startsWith("/v1/health?")) return;
+    const apiKey = request.headers["x-api-key"];
+    if (typeof apiKey !== "string" || apiKey !== config.apiKey) {
+      throw ApiError.unauthorized();
+    }
+  });
+
+  // ---- rate limit: POST /v1/simulations, 60/min por chave (B8) -------------
+  const allowSim = options.disableRateLimit
+    ? () => true
+    : createRateLimiter(config.rateLimitMax, config.rateLimitWindowMs);
+  app.addHook("onRequest", async (request, reply) => {
+    if (request.method !== "POST" || request.url !== "/v1/simulations") return;
+    const key = String(request.headers["x-api-key"] ?? "anonymous");
+    if (!allowSim(key)) {
+      reply.header("Retry-After", "60");
+      throw ApiError.tooManyRequests("Limite de 60 simulações por minuto atingido");
+    }
+  });
+
+  // ---- 404 genérico: nunca ecoar o caminho pedido (A8) --------------------
+  app.setNotFoundHandler((_request, reply) => {
+    reply.code(404).send({
+      error: "not_found",
+      message: "Recurso não encontrado",
+      statusCode: 404,
+    });
+  });
+
+  // ---- erros: nunca vazar detalhe interno (A8) ------------------------------
+  app.setErrorHandler((error, _request, reply) => {
+    if (error instanceof ApiError) {
+      return reply.code(error.statusCode).send({
+        error: error.code,
+        message: error.message,
+        statusCode: error.statusCode,
+      });
+    }
+    if (hasZodFastifySchemaValidationErrors(error)) {
+      const details = error.validation.map((v) => v.message).join("; ");
+      return reply.code(400).send({
+        error: "validation_error",
+        message: `Entrada inválida: ${details}`,
+        statusCode: 400,
+      });
+    }
+    // Log interno só com metadados — nunca o corpo da requisição.
+    console.error(
+      `[caixa-split] erro interno: ${error instanceof Error ? error.message : String(error)}`,
+    );
+    const maybe = error as { statusCode?: unknown };
+    const statusCode =
+      typeof maybe.statusCode === "number" && maybe.statusCode >= 400 && maybe.statusCode < 600
+        ? maybe.statusCode
+        : 500;
+    return reply.code(statusCode).send({
+      error: "internal_error",
+      message: "Erro interno do servidor",
+      statusCode,
+    });
+  });
+
+  void app.register(apiRoutes, { ctx: { db, tax } });
+
+  app.addHook("onClose", async () => {
+    db.close();
+  });
+
+  return { app, config, db, tax };
+}
+
+async function main(): Promise<void> {
+  const { app, config, tax } = buildApp();
+  await app.listen({ host: config.host, port: config.port });
+  console.info(`[caixa-split] ouvindo em ${config.host}:${config.port}`);
+  console.info("[caixa-split] painel: /panel/ | OpenAPI: /openapi.json | saúde: /health");
+  console.info(`[caixa-split] dados tributários: v${tax.version} (data/tax-rates.json)`);
+  if (config.apiKeyGenerated) {
+    console.info(
+      `[caixa-split] X-Api-Key gerada neste boot (guarde-a; não será mostrada de novo): ${config.apiKey}`,
+    );
+  }
+  console.info(
+    "[caixa-split] AVISO: simulador informativo — não é consultoria tributária. Confirme com o seu contador.",
+  );
+}
+
+const isDirectRun =
+  process.argv[1] !== undefined &&
+  (import.meta.url.endsWith(process.argv[1]) ||
+    process.argv[1].endsWith("server.ts") ||
+    process.argv[1].endsWith("server.js"));
+if (isDirectRun) {
+  main().catch((err: unknown) => {
+    console.error(err);
+    process.exit(1);
+  });
+}

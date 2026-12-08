@@ -1,0 +1,17 @@
+services:
+  caixa-split:
+    build: .
+    container_name: caixa-split
+    ports:
+      - "3000:3000"
+    environment:
+      # Fixe a chave aqui (ou num .env) para não mudar a cada boot.
+      # CAIXA_SPLIT_API_KEY: <redacted>
+      CAIXA_SPLIT_DB_PATH: /app/data/caixa-split.db
+      CAIXA_SPLIT_TAX_DATA: /app/tax-data/tax-rates.json
+    volumes:
+      - caixa-split-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  caixa-split-data:
