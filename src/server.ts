@@ -184,10 +184,15 @@ export function buildApp(options: BuildAppOptions = {}): BuiltApp {
   app.get("/", async (_request, reply) => reply.redirect("/panel/"));
   app.get("/openapi.json", async () => app.swagger());
 
+  // Liveness puro: NÃO toca o banco — um health check não pode depender
+  // do componente cuja saúde ele verifica (se o SQLite travar, o /health
+  // continua respondendo) e não pode fazer acesso a banco sem rate limit
+  // (CodeQL js/missing-rate-limiting sinalizava o countSimulations aqui).
+  // A contagem de simulações continua em GET /v1/health (autenticado e
+  // sob rate limit).
   app.get("/health", async () => ({
     status: "ok",
     taxDataVersion: tax.version,
-    simulations: db.countSimulations(),
   }));
 
   // ---- autenticação: X-Api-Key em tudo sob /v1 (exceto /health) -----------

@@ -26,7 +26,9 @@
 > a chave fica só em memória (campo do formulário), nunca em
 > `localStorage`; (4) `js/missing-rate-limiting`: o rate limit (60/min
 > por chave) passou a cobrir todas as rotas `/v1` com acesso a dados,
-> exceto `/v1/health` (uptime, barato).
+> exceto `/v1/health` (uptime, barato); o `/health` raiz deixou de
+> consultar o banco (liveness puro: status + versão dos dados — a
+> contagem de simulações continua em `/v1/health`).
 >
 > **Scorecard (disposições, verificadas em 08/12/2026):** `Vulnerabilities`
 > — os 6 alertas do Dependabot criados pelo `semgrep-requirements.txt`
