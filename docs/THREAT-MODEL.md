@@ -1,6 +1,40 @@
 # Modelo de Ameaças — caixa-split
 
-> Categoria do projeto (baseline v2.2): **API sem dado de usuário** — vale a seção 1 + B3, B5, B8, B9, B10. B1/B2/B4/B6/B7 são N/A (não há conta, banco de usuário nem dado pessoal persistido — ver justificativas abaixo). B13 é N/A (não há pagamento real — o projeto simula pagamentos).
+> Categoria do projeto (baseline v2.2): **API sem dado de usuário** — vale a seção 1 + B3, B5, B8, B9, B10. B1/B2/B4/B6/B7 são N/A (não há conta, banco de usuário nem dado pessoal persistido — ver justificativas abaixo). B13 é N/A (não há pagamento real — o projeto simula pagamentos). B14–B31 são N/A (sem Supabase, sem sessão, sem upload, sem PWA, sem feature flag — ver tabela completa abaixo).
+>
+> **Auditoria 08/12/2026 — correções aplicadas:** (1) a chave de API gerada
+> NUNCA mais é impressa no log (A11): ela é persistida em arquivo 0600
+> (`<dir-do-db>/.api-key`, fora do Git) e reutilizada nos boots seguintes
+> (`src/server.ts: resolveGeneratedApiKey`, testado em
+> `tests/api-key-file.test.ts`); (2) CodeQL `security-extended` adicionado
+> ao CI (job `codeql`); (3) Semgrep instalado com hash pinning
+> (`.github/semgrep-requirements.txt` + `pip install --require-hashes`);
+> (4) job zizmor no CI (A34); (5) `CODEOWNERS` com o diretório de workflows;
+> (6) `.gitleaks.toml` e `.dockerignore` criados; (7)
+> `persist-credentials: false` em todos os checkouts do CI.
+>
+> **Scorecard (disposições, verificadas em 08/12/2026):** `PinnedDependencies`
+> 9 — o `pipx install semgrep` sem hash foi trocado pelo install com
+> `--require-hashes` (nesta auditoria); `SAST` 0 — o Scorecard não detecta
+> o Semgrep via pip; corrigido com o job CodeQL (A19); `CodeReview` 0 —
+> conflito direto com A15 (branch protection SEM exigir PR, decisão
+> explícita da baseline): a baseline prevalece; `Maintained` 0 — baseado
+> em tempo (só passa ~90 dias após a criação, ~08/03/2027);
+> `CIIBestPractices` 0 — exige autocertificação do Manoel em
+> bestpractices.coreinfrastructure.org (pendente dele); `Fuzzing` 0 —
+> sem fuzzer integrado; os testes de propriedade com `fast-check`
+> (invariantes do `simulate()`) cobrem a mesma classe de defeito por
+> amostragem de entradas aleatórias.
+>
+> **A5 — padrões não-provedor + validity checks:** ligáveis SÓ pela
+> interface web do GitHub (a API retornou 200 sem alterar o estado, e o
+> endpoint de configuração é de organização): GitHub → repo → Settings →
+> Code security → Secret scanning → marcar "Non-provider patterns" e
+> "Validity checks". Compensação vigente: Gitleaks no CI (histórico
+> completo) já varre segredos genéricos.
+>
+> **A28 — monitoramento:** sem deploy público ainda; `/health` existe para
+> uptime check quando houver deploy.
 
 ## Ativos ("joias da coroa")
 
@@ -78,3 +112,5 @@
 | B12 Backup | O banco é local e recriável (as simulações podem ser refeitas); documentar backup do volume no deploy. |
 | B13 Pagamentos | Não há pagamento real — simulação apenas. |
 | B14–B29 (Supabase) | Não há Supabase neste projeto. |
+| B30 Validação do ambiente | Validação de ambiente documentada no CI (Node 24.22.3, Python 3.12 para o Semgrep com hashes pinados); sem variável de ambiente obrigatória além da chave de API (gerada se ausente). |
+| B31 Feature flags | Não há feature flag — nenhuma funcionalidade é ligada/desligada por flag. |
