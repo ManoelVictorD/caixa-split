@@ -1,9 +1,11 @@
 import { randomBytes } from "node:crypto";
 
 /**
- * Configuração por variáveis de ambiente. Falha fechada: a chave de API é
- * gerada no primeiro boot e impressa UMA vez no log (nunca persistida em
- * arquivo). Em produção, fixe CAIXA_SPLIT_API_KEY no ambiente.
+ * Configuração por variáveis de ambiente. Falha fechada: sem
+ * CAIXA_SPLIT_API_KEY, a chave é gerada no primeiro boot e persistida num
+ * arquivo com modo 0600 ao lado do banco (`.api-key`) — a chave NUNCA é
+ * impressa no log (A11) e é reutilizada nos boots seguintes. Em produção,
+ * fixe CAIXA_SPLIT_API_KEY no ambiente.
  */
 export interface AppConfig {
   port: number;

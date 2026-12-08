@@ -62,7 +62,7 @@ async function runSimulation() {
   errorEl.hidden = true;
   const apiKey = $("apiKey").value.trim();
   if (!apiKey) {
-    errorEl.textContent = "Informe a chave de API (X-Api-Key) — ela é gerada no boot do servidor e aparece no log.";
+    errorEl.textContent = "Informe a chave de API (X-Api-Key) — ela é gerada no boot do servidor e guardada em data/.api-key (modo 0600).";
     errorEl.hidden = false;
     return;
   }

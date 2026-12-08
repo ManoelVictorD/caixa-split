@@ -107,7 +107,7 @@ npm run build
 
 ## Segurança
 
-- Autenticação por chave de API (`X-Api-Key`) em tudo sob `/v1` (exceto `/health`); chave gerada no boot, nunca commitada.
+- Autenticação por chave de API (`X-Api-Key`) em tudo sob `/v1` (exceto `/health`); chave gerada no boot, persistida em arquivo 0600 ao lado do banco, nunca commitada e nunca impressa no log.
 - Validação de entrada em tudo (Zod): tipos, faixas, tamanhos, datas 2027–2033, máx. 5000 vendas.
 - Limite de payload 1 MB, timeout 30 s, rate limit 60 simulações/min por chave (429 + `Retry-After`).
 - Security headers (Helmet): CSP restritiva sem `unsafe-inline`, HSTS, `nosniff`, `frame-ancestors 'none'`.

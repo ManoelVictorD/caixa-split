@@ -12,7 +12,7 @@ Abra uma issue privada no repositório ou envie e-mail para **victorduarterabelo
 
 ## Controles implementados
 
-- Chave de API obrigatória em `/v1`; gerada no boot se ausente; impressa uma única vez no log.
+- Chave de API obrigatória em `/v1`; gerada no boot se ausente; persistida em arquivo 0600 (`<dir-do-db>/.api-key`, fora do Git) e reutilizada nos boots seguintes — o valor NUNCA é impresso no log (A11).
 - Validação de entrada com Zod em todos os endpoints (tipos, faixas, tamanhos, datas).
 - Limite de payload 1 MB; timeout de 30 s; rate limit 60/min por chave com `Retry-After`.
 - Security headers via Helmet (CSP restritiva sem `unsafe-inline`, HSTS, nosniff, frame-ancestors none).

@@ -9,8 +9,8 @@ import {
   validatorCompiler,
   type ZodTypeProvider,
 } from "fastify-type-provider-zod";
-import { existsSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 function resolveTaxDataPath(configPath: string): string {
@@ -58,6 +58,34 @@ function createRateLimiter(max: number, windowMs: number) {
     entry.count += 1;
     return entry.count <= max;
   };
+}
+
+/** Caminho do arquivo da chave gerada (ao lado do banco, fora do Git). */
+export function apiKeyFilePath(dbPath: string): string {
+  return join(dirname(resolve(dbPath)), ".api-key");
+}
+
+/**
+ * Resolve a chave de API gerada: se já existe arquivo, reutiliza a chave
+ * guardada (o boot não muda a chave a cada reinício); se não existe, grava
+ * a chave gerada com modo 0600. Com `:memory:` não há arquivo — a chave é
+ * efêmera do processo. A chave NUNCA é devolvida para log: quem chama loga
+ * só o caminho do arquivo (A11).
+ */
+export function resolveGeneratedApiKey(config: AppConfig): {
+  apiKey: string;
+  keyPath: string | null;
+} {
+  if (!config.apiKeyGenerated) return { apiKey: config.apiKey, keyPath: null };
+  if (config.dbPath === ":memory:") return { apiKey: config.apiKey, keyPath: null };
+  const keyPath = apiKeyFilePath(config.dbPath);
+  if (existsSync(keyPath)) {
+    const stored = readFileSync(keyPath, "utf8").trim();
+    if (stored !== "") return { apiKey: stored, keyPath };
+  }
+  mkdirSync(dirname(keyPath), { recursive: true });
+  writeFileSync(keyPath, config.apiKey + "\n", { mode: 0o600 });
+  return { apiKey: config.apiKey, keyPath };
 }
 
 export function buildApp(options: BuildAppOptions = {}): BuiltApp {
@@ -216,14 +244,17 @@ export function buildApp(options: BuildAppOptions = {}): BuiltApp {
 }
 
 async function main(): Promise<void> {
-  const { app, config, tax } = buildApp();
+  const config = loadConfig();
+  const { apiKey, keyPath } = resolveGeneratedApiKey(config);
+  const { app, tax } = buildApp({ config: { ...config, apiKey } });
   await app.listen({ host: config.host, port: config.port });
   console.info(`[caixa-split] ouvindo em ${config.host}:${config.port}`);
   console.info("[caixa-split] painel: /panel/ | OpenAPI: /openapi.json | saúde: /health");
   console.info(`[caixa-split] dados tributários: v${tax.version} (data/tax-rates.json)`);
-  if (config.apiKeyGenerated) {
+  if (config.apiKeyGenerated && keyPath !== null) {
+    // A11 — o VALOR da chave nunca vai para o log; só o caminho do arquivo.
     console.info(
-      `[caixa-split] X-Api-Key gerada neste boot (guarde-a; não será mostrada de novo): ${config.apiKey}`,
+      `[caixa-split] X-Api-Key gerada em ${keyPath} (modo 0600, reutilizada nos próximos boots). Leia o arquivo para obter a chave — ela não é impressa aqui.`,
     );
   }
   console.info(
