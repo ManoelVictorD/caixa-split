@@ -118,7 +118,7 @@ jobs:
       # versão exato; o sub-item "pipCommand not pinned by hash" do
       # Scorecard é limitação conhecida, documentada no THREAT-MODEL.
       - name: Setup Python 3.12 (patch vigente)
-        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
       - name: Instalar Semgrep (pin de versão 1.188.0)
