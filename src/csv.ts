@@ -64,9 +64,15 @@ export function parseSalesCsv(text: string): CsvParseResult {
       }
     }
     if (formulaSuspeita) continue;
-    const row: Record<string, string> = {};
+    // A21 — o cabeçalho vem do CSV (dado de usuário): só colunas conhecidas
+    // entram no objeto (allowlist) e o objeto tem protótipo nulo — um
+    // cabeçalho "__proto__" ou "constructor" nunca polui o protótipo
+    // (CodeQL js/remote-property-injection). Colunas desconhecidas são
+    // ignoradas; as obrigatórias já foram validadas acima.
+    const COLUNAS_CONHECIDAS = new Set(["date", "amountCents", "method", "reductionPercent"]);
+    const row: Record<string, string> = Object.create(null);
     headers.forEach((h, idx) => {
-      row[h] = cells[idx] ?? "";
+      if (COLUNAS_CONHECIDAS.has(h)) row[h] = cells[idx] ?? "";
     });
     const date = row.date ?? "";
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(new Date(`${date}T00:00:00Z`).getTime())) {

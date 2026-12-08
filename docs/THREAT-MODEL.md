@@ -7,19 +7,39 @@
 > (`<dir-do-db>/.api-key`, fora do Git) e reutilizada nos boots seguintes
 > (`src/server.ts: resolveGeneratedApiKey`, testado em
 > `tests/api-key-file.test.ts`); (2) CodeQL `security-extended` adicionado
-> ao CI (job `codeql`); (3) Semgrep instalado com hash pinning
-> (`.github/semgrep-requirements.txt` + `pip install --require-hashes`);
-> (4) job zizmor no CI (A34); (5) `CODEOWNERS` com o diretório de workflows;
+> ao CI (job `codeql`); (3) Semgrep instalado por pin de versão exato
+> (`pipx install semgrep==1.188.0` — o hash pinning via PyPI foi tentado
+> e REVERTIDO: o semgrep 1.188.0 exige `mcp==1.29.0` exato e o arquivo
+> `.github/semgrep-requirements.txt` criou 6 alertas do Dependabot, 1
+> HIGH (GHSA-qx49-fqc8-xw99), sem correção possível); (4) job zizmor no
+> CI (A34); (5) `CODEOWNERS` com o diretório de workflows;
 > (6) `.gitleaks.toml` e `.dockerignore` criados; (7)
 > `persist-credentials: false` em todos os checkouts do CI.
 >
-> **Scorecard (disposições, verificadas em 08/12/2026):** `PinnedDependencies`
-> 9 — o `pipx install semgrep` sem hash foi trocado pelo install com
-> `--require-hashes` (nesta auditoria); `SAST` 0 — o Scorecard não detecta
-> o Semgrep via pip; corrigido com o job CodeQL (A19); `CodeReview` 0 —
-> conflito direto com A15 (branch protection SEM exigir PR, decisão
-> explícita da baseline): a baseline prevalece; `Maintained` 0 — baseado
-> em tempo (só passa ~90 dias após a criação, ~08/03/2027);
+> **Auditoria dupla 08/12/2026 (2ª passada) — CodeQL corrigido:** (1)
+> `js/remote-property-injection` em `src/csv.ts`: o cabeçalho do CSV
+> (dado de usuário) só entra no objeto se for coluna conhecida
+> (allowlist) e o objeto tem protótipo nulo; (2) `js/file-system-race`
+> em `src/server.ts`: `resolveGeneratedApiKey` sem `existsSync`
+> (leitura direta + criação atômica com flag `wx` e releitura em
+> `EEXIST`); (3) `js/clear-text-storage-of-sensitive-data` no painel:
+> a chave fica só em memória (campo do formulário), nunca em
+> `localStorage`; (4) `js/missing-rate-limiting`: o rate limit (60/min
+> por chave) passou a cobrir todas as rotas `/v1` com acesso a dados,
+> exceto `/v1/health` (uptime, barato).
+>
+> **Scorecard (disposições, verificadas em 08/12/2026):** `Vulnerabilities`
+> — os 6 alertas do Dependabot criados pelo `semgrep-requirements.txt`
+> somem com a remoção do arquivo (nesta auditoria); `PinnedDependencies`
+> — o sub-item "pipCommand not pinned by hash" é LIMITAÇÃO CONHECIDA:
+> hash pinning no PyPI é incompatível com os pins exatos do próprio
+> semgrep (`mcp==1.29.0`); a mitigação é o pin de versão exato
+> (`semgrep==1.188.0`, sem range) — o instalador do CI nunca entra no
+> artefato publicado; `SAST` — o Scorecard não detecta o Semgrep via
+> pip; corrigido com o job CodeQL (A19); `CodeReview` 0 — conflito
+> direto com A15 (branch protection SEM exigir PR, decisão explícita da
+> baseline): a baseline prevalece; `Maintained` 0 — baseado em tempo
+> (só passa ~90 dias após a criação, ~08/03/2027);
 > `CIIBestPractices` 0 — exige autocertificação do Manoel em
 > bestpractices.coreinfrastructure.org (pendente dele); `Fuzzing` 0 —
 > sem fuzzer integrado; os testes de propriedade com `fast-check`
@@ -49,7 +69,7 @@
 | Ator | Vetor | Controle |
 |---|---|---|
 | Atacante externo sem chave | Chamar `/v1/*` sem `X-Api-Key` | 401 em tudo sob `/v1` (exceto `/health`); teste adversário cobre |
-| Atacante com chave vazada | Abuso da API (DoS, custo de CPU) | Rate limit 60/min por chave + 429; payload 1 MB; timeout 30 s; rotação da chave documentada |
+| Atacante com chave vazada | Abuso da API (DoS, custo de CPU) | Rate limit 60/min por chave em TODAS as rotas `/v1` (exceto `/health`) + 429; payload 1 MB; timeout 30 s; rotação da chave documentada |
 | Atacante com entrada maliciosa | Injeção (SQL/XSS), payload gigante, 5001+ vendas, tipos errados | Zod em tudo; prepared statements em tudo; sem concatenação de SQL; sem renderização de dado de usuário no painel (só texto via `textContent`); teste adversário com 20+ vetores |
 | Atacante via dependência | Vulnerabilidade em dependência direta/transitiva | npm audit HIGH/CRITICAL bloqueante + Trivy (imagem e fs) + Dependabot alerts/security updates |
 | Atacante via supply chain de CI | Action comprometida por tag mutável | Actions fixadas por SHA (A17) + `actions.lock` verificado no CI (A34); `permissions: contents: read` mínimas (A23); dependency review em PRs |

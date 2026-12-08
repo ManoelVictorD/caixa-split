@@ -66,7 +66,10 @@ async function runSimulation() {
     errorEl.hidden = false;
     return;
   }
-  localStorage.setItem("caixa-split-api-key", apiKey);
+  // A chave fica SÓ na memória da aba (campo do formulário): nunca em
+  // localStorage — armazenamento persistente em texto claro era sinalizado
+  // pelo CodeQL (js/clear-text-storage-of-sensitive-data). Fechar a aba
+  // esquece a chave; basta colá-la de novo (ela está em data/.api-key).
   if (!updateMixTotal()) {
     errorEl.textContent = "O mix de meios de pagamento precisa somar 100%.";
     errorEl.hidden = false;
@@ -276,7 +279,5 @@ function drawChart(daily) {
 
 document.addEventListener("DOMContentLoaded", () => {
   buildMixInputs();
-  const saved = localStorage.getItem("caixa-split-api-key");
-  if (saved) $("apiKey").value = saved;
   $("runBtn").addEventListener("click", runSimulation);
 });

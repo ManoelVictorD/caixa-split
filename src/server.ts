@@ -9,7 +9,7 @@ import {
   validatorCompiler,
   type ZodTypeProvider,
 } from "fastify-type-provider-zod";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -71,6 +71,13 @@ export function apiKeyFilePath(dbPath: string): string {
  * a chave gerada com modo 0600. Com `:memory:` não há arquivo — a chave é
  * efêmera do processo. A chave NUNCA é devolvida para log: quem chama loga
  * só o caminho do arquivo (A11).
+ *
+ * Sem "check-then-use" (CodeQL js/file-system-race): nunca se testa a
+ * existência antes de ler/escrever. A leitura é direta (ENOENT = não
+ * existe) e a criação usa a flag "wx" (atômica — falha com EEXIST se
+ * outro processo criar o arquivo entre a leitura e a escrita; nesse
+ * caso a chave dele é relida). Um arquivo vazio (crash anterior) é
+ * removido e recriado — nunca há chave válida para ser sobrescrita.
  */
 export function resolveGeneratedApiKey(config: AppConfig): {
   apiKey: string;
@@ -79,12 +86,26 @@ export function resolveGeneratedApiKey(config: AppConfig): {
   if (!config.apiKeyGenerated) return { apiKey: config.apiKey, keyPath: null };
   if (config.dbPath === ":memory:") return { apiKey: config.apiKey, keyPath: null };
   const keyPath = apiKeyFilePath(config.dbPath);
-  if (existsSync(keyPath)) {
-    const stored = readFileSync(keyPath, "utf8").trim();
-    if (stored !== "") return { apiKey: stored, keyPath };
-  }
   mkdirSync(dirname(keyPath), { recursive: true });
-  writeFileSync(keyPath, config.apiKey + "\n", { mode: 0o600 });
+  let stored = "";
+  try {
+    stored = readFileSync(keyPath, "utf8").trim();
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code !== "ENOENT") throw err;
+  }
+  if (stored !== "") return { apiKey: stored, keyPath };
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      writeFileSync(keyPath, config.apiKey + "\n", { mode: 0o600, flag: "wx" });
+      return { apiKey: config.apiKey, keyPath };
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code !== "EEXIST") throw err;
+      const race = readFileSync(keyPath, "utf8").trim();
+      if (race !== "") return { apiKey: race, keyPath };
+      unlinkSync(keyPath);
+    }
+  }
+  writeFileSync(keyPath, config.apiKey + "\n", { mode: 0o600, flag: "wx" });
   return { apiKey: config.apiKey, keyPath };
 }
 
@@ -179,16 +200,21 @@ export function buildApp(options: BuildAppOptions = {}): BuiltApp {
     }
   });
 
-  // ---- rate limit: POST /v1/simulations, 60/min por chave (B8) -------------
-  const allowSim = options.disableRateLimit
+  // ---- rate limit: tudo sob /v1 (exceto /health), 60/min por chave (B8) --
+  // Antes cobria só POST /v1/simulations; GET /v1/simulations[/:id] e
+  // GET /v1/tax-rates também acessam o banco/dados e ficavam sem limite
+  // (CodeQL js/missing-rate-limiting). /v1/health fica fora: é o endpoint
+  // de uptime e já é barato (só uma contagem).
+  const allowApi = options.disableRateLimit
     ? () => true
     : createRateLimiter(config.rateLimitMax, config.rateLimitWindowMs);
   app.addHook("onRequest", async (request, reply) => {
-    if (request.method !== "POST" || request.url !== "/v1/simulations") return;
+    if (!request.url.startsWith("/v1/")) return;
+    if (request.url === "/v1/health" || request.url.startsWith("/v1/health?")) return;
     const key = String(request.headers["x-api-key"] ?? "anonymous");
-    if (!allowSim(key)) {
+    if (!allowApi(key)) {
       reply.header("Retry-After", "60");
-      throw ApiError.tooManyRequests("Limite de 60 simulações por minuto atingido");
+      throw ApiError.tooManyRequests("Limite de 60 requisições por minuto atingido");
     }
   });
 

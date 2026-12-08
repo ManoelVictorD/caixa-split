@@ -66,4 +66,17 @@ describe("parser de CSV", () => {
     expect(errors).toEqual([]);
     expect(sales).toHaveLength(1);
   });
+
+  it("cabeçalho __proto__/constructor não polui o protótipo (A21)", () => {
+    const csv = [
+      "data,valor_centavos,meio_pagamento,__proto__,constructor",
+      "2027-08-02,100000,pix-chave,poluido,poluido",
+    ].join("\n");
+    const { sales, errors } = parseSalesCsv(csv);
+    expect(errors).toEqual([]);
+    expect(sales).toHaveLength(1);
+    expect(sales[0]?.method).toBe("pix-chave");
+    expect(({} as Record<string, unknown>)["poluido"]).toBeUndefined();
+    expect(Object.prototype.hasOwnProperty.call({}, "poluido")).toBe(false);
+  });
 });
