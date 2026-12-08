@@ -46,12 +46,16 @@
 > (invariantes do `simulate()`) cobrem a mesma classe de defeito por
 > amostragem de entradas aleatórias.
 >
-> **A5 — padrões não-provedor + validity checks:** ligáveis SÓ pela
-> interface web do GitHub (a API retornou 200 sem alterar o estado, e o
-> endpoint de configuração é de organização): GitHub → repo → Settings →
-> Code security → Secret scanning → marcar "Non-provider patterns" e
-> "Validity checks". Compensação vigente: Gitleaks no CI (histórico
-> completo) já varre segredos genéricos.
+> **A5 — padrões não-provedor + validity checks: NÃO DISPONÍVEL
+> (plataforma).** Verificado em 08/12/2026 por API (PATCH 422/200 sem
+> efeito) e pela interface web (sessão ManoelVictorD): as opções NÃO
+> EXISTEM nas configurações do repositório — o GitHub só as oferece
+> para repositórios de ORGANIZAÇÃO no plano Team com Secret Protection;
+> este repo é de conta pessoal. NÃO tentar ligar por nenhuma rota.
+> Compensação vigente: Gitleaks no CI (histórico completo) já varre
+> segredos genéricos; secret scanning + push protection estão ativos.
+> Ligá-las exigiria transferir o repo para uma organização no GitHub
+> Team (plano pago — decisão do Manoel).
 >
 > **A28 — monitoramento:** sem deploy público ainda; `/health` existe para
 > uptime check quando houver deploy.
