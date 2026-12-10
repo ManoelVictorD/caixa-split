@@ -1,10 +1,10 @@
 # syntax=docker/dockerfile:1
 # Multi-stage: build com TypeScript + compilação nativa do better-sqlite3,
 # runtime mínimo, usuário não-root.
-# Imagem base pinada por digest (A17/A32): Node 24.22.3-bookworm-slim.
+# Imagem base pinada por digest (A17/A32): Node 24.24.0-bookworm-slim.
 # A tag aponta sempre para a mesma imagem, então o build de hoje é igual
-# ao build de amanhã. Digest verificado no Docker Hub em 08/12/2026.
-FROM node:24.22.3-bookworm-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530 AS build
+# ao build de amanhã. Digest verificado no Docker Hub em 10/12/2026.
+FROM node:24.24.0-bookworm-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8 AS build
 WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends python3 make g++ \
   && rm -rf /var/lib/apt/lists/*
@@ -18,7 +18,7 @@ RUN npm run build && npm prune --omit=dev
 # better-sqlite3 não tem prebuilt para todo alvo: o build stage instala as
 # ferramentas de compilação (python3/make/g++) e compila o módulo nativo;
 # o runtime só copia o node_modules já compilado e podado (sem dev deps).
-FROM node:24.22.3-bookworm-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530 AS runtime
+FROM node:24.24.0-bookworm-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8 AS runtime
 ENV NODE_ENV=production
 WORKDIR /app
 # Atualiza os pacotes Debian e remove o npm/npx do runtime: o npm embarcado

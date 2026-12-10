@@ -138,5 +138,9 @@
 | B12 Backup | O banco é local e recriável (as simulações podem ser refeitas); documentar backup do volume no deploy. |
 | B13 Pagamentos | Não há pagamento real — simulação apenas. |
 | B14–B29 (Supabase) | Não há Supabase neste projeto. |
-| B30 Validação do ambiente | Validação de ambiente documentada no CI (Node 24.22.3, Python 3.12 para o Semgrep com hashes pinados); sem variável de ambiente obrigatória além da chave de API (gerada se ausente). |
+| B30 Validação do ambiente | Validação de ambiente documentada no CI (Node 24.24.0, Python 3.12 para o Semgrep com hashes pinados); sem variável de ambiente obrigatória além da chave de API (gerada se ausente). |
 | B31 Feature flags | Não há feature flag — nenhuma funcionalidade é ligada/desligada por flag. |
+
+## Correção — baseline v2.7 (2026-12-10, auditoria dupla)
+
+- **A32 (Node 24.22.3 → 24.24.0):** `Dockerfile` com `node:24.24.0-bookworm-slim` fixado por digest nos dois estágios (`sha256:115c0283…`, verificado na API do Docker Hub em 10/12/2026); CI (`node-version: 24.24.0`), `engines` (`>=24.24.0` em `package.json` + lockfile) e README atualizados. Release de segurança de 09/dez/2026 (17 CVEs) — mínimos vigentes Node ≥ 22.24.0 / 24.24.0 / 26.15.0.

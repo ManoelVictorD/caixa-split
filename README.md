@@ -51,7 +51,7 @@ razão de vendas (JSON/CSV/sintética)
 
 ## Stack
 
-Node 24.22.3+ + Fastify 5 + TypeScript + SQLite (better-sqlite3) + Zod + Vitest + Docker Compose + GitHub Actions. Painel web estático (sem build, sem CDN) servido pela própria API.
+Node 24.24.0+ + Fastify 5 + TypeScript + SQLite (better-sqlite3) + Zod + Vitest + Docker Compose + GitHub Actions. Painel web estático (sem build, sem CDN) servido pela própria API.
 
 ## Como rodar
 
