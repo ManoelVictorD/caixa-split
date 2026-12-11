@@ -39,6 +39,22 @@ describe("parser de CSV", () => {
     expect(errors[3]).toContain("Linha 6");
   });
 
+  it("rejeita data inexistente (2027-02-30, mês 13) — A21 11/12/2026", () => {
+    // `new Date("2027-02-30T00:00:00Z")` rola para 2027-03-02 sem ser NaN;
+    // sem o round-trip a data inexistente entrava como venda válida.
+    const csv = [
+      "data,valor_centavos,meio_pagamento",
+      "2027-02-30,150000,pix-chave",
+      "2027-13-01,150000,pix-chave",
+      "2027-02-28,150000,pix-chave",
+    ].join("\n");
+    const { sales, errors } = parseSalesCsv(csv);
+    expect(sales).toHaveLength(1);
+    expect(sales[0]?.date).toBe("2027-02-28");
+    expect(errors).toHaveLength(2);
+    expect(errors.join(" ")).toMatch(/data inválida/);
+  });
+
   it("rejeita CSV vazio, sem cabeçalho obrigatório e com mais de 5000 linhas", () => {
     expect(parseSalesCsv("").errors).toContain("CSV vazio");
     expect(parseSalesCsv("foo,bar\n1,2").errors.length).toBeGreaterThan(0);

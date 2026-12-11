@@ -10,6 +10,7 @@ import {
   type ZodTypeProvider,
 } from "fastify-type-provider-zod";
 import { existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
+import { timingSafeEqual } from "node:crypto";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -52,12 +53,31 @@ function createRateLimiter(max: number, windowMs: number) {
     const now = Date.now();
     const entry = hits.get(key);
     if (!entry || now - entry.windowStart >= windowMs) {
+      // A21 (passada 3, 11/12/2026): o Map nunca expirava entradas — uma
+      // chave por tentativa de login crescia o Map sem limite. Ao abrir
+      // uma janela nova, podam-se as entradas expiradas (defesa em
+      // profundidade; o hook de auth já barra chaves inválidas antes).
+      for (const [k, v] of hits) {
+        if (now - v.windowStart >= windowMs) hits.delete(k);
+      }
       hits.set(key, { count: 1, windowStart: now });
       return true;
     }
     entry.count += 1;
     return entry.count <= max;
   };
+}
+
+/**
+ * Comparação de segredo em tempo constante (CWE-208): `!==` vaza o
+ * prefixo correto pelo tempo de resposta. timingSafeEqual exige buffers
+ * de mesmo tamanho — comprimento diferente já é "não autorizado".
+ */
+function apiKeyMatches(provided: string, expected: string): boolean {
+  const a = Buffer.from(provided, "utf8");
+  const b = Buffer.from(expected, "utf8");
+  if (a.length !== b.length) return false;
+  return timingSafeEqual(a, b);
 }
 
 /** Caminho do arquivo da chave gerada (ao lado do banco, fora do Git). */
@@ -200,7 +220,7 @@ export function buildApp(options: BuildAppOptions = {}): BuiltApp {
     if (!request.url.startsWith("/v1/")) return;
     if (request.url === "/v1/health" || request.url.startsWith("/v1/health?")) return;
     const apiKey = request.headers["x-api-key"];
-    if (typeof apiKey !== "string" || apiKey !== config.apiKey) {
+    if (typeof apiKey !== "string" || !apiKeyMatches(apiKey, config.apiKey)) {
       throw ApiError.unauthorized();
     }
   });

@@ -75,7 +75,16 @@ export function parseSalesCsv(text: string): CsvParseResult {
       if (COLUNAS_CONHECIDAS.has(h)) row[h] = cells[idx] ?? "";
     });
     const date = row.date ?? "";
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(new Date(`${date}T00:00:00Z`).getTime())) {
+    // A21 (passada 4, 11/12/2026): `new Date("2027-02-30T00:00:00Z")` NÃO
+    // é NaN — o Date rola para 2027-03-02 e a data inexistente entrava
+    // como venda válida. A checagem de ida-e-volta (round-trip) rejeita
+    // dia/mês inexistente (2027-02-30, 2027-13-01).
+    const parsedDate = new Date(`${date}T00:00:00Z`);
+    if (
+      !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+      Number.isNaN(parsedDate.getTime()) ||
+      parsedDate.toISOString().slice(0, 10) !== date
+    ) {
       errors.push(`Linha ${lineNo}: data inválida "${date}"`);
       continue;
     }

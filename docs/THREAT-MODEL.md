@@ -144,3 +144,8 @@
 ## Correção — baseline v2.7 (2026-12-10, auditoria dupla)
 
 - **A32 (Node 24.22.3 → 24.24.0):** `Dockerfile` com `node:24.24.0-bookworm-slim` fixado por digest nos dois estágios (`sha256:115c0283…`, verificado na API do Docker Hub em 10/12/2026); CI (`node-version: 24.24.0`), `engines` (`>=24.24.0` em `package.json` + lockfile) e README atualizados. Release de segurança de 09/dez/2026 (17 CVEs) — mínimos vigentes Node ≥ 22.24.0 / 24.24.0 / 26.15.0.
+
+## Canary token (A49) — plantado 11/12/2026
+
+- **URL:** https://canarytokens.com/images/articles/egi5z9nan7ihn5qcfctw9im5w/payments.js — alerta para victorduarterabelo@gmail.com. Tipo URL (nunca credencial): se a URL for acessada, um alerta vai para o e-mail de monitoramento.
+- **Nunca canary do tipo credencial:** tripularia o A1 (Gitleaks) e enfraqueceria a detecção de segredos reais.
