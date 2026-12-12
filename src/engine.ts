@@ -139,6 +139,11 @@ const ALL_METHODS: PaymentMethod[] = [
 ];
 
 export function generateSyntheticSales(params: SyntheticParams): SaleInput[] {
+  // Defesa em profundidade (gap 1.2): mesmo fora do schema, o pior caso
+  // (1,5× a média por dia) não pode passar do teto de 5.000 vendas.
+  if (params.days * Math.max(1, Math.round(params.dailySalesAvg * 1.5)) > 5000) {
+    throw new Error("synthetic excede o teto de 5000 vendas por simulação");
+  }
   const rand = mulberry32(hashSeed(params.seed));
   const start = parseDate(params.startDate);
   if (!start) throw new Error("startDate inválida");

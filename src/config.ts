@@ -28,8 +28,22 @@ function parseIntEnv(env: NodeJS.ProcessEnv, name: string, fallback: number): nu
   return parsed;
 }
 
+/** Comprimento mínimo da chave de API (auditoria 12/12, passadas 3/4, gap 1.1). */
+export const API_KEY_MIN_LENGTH = 32;
+
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   const apiKeyFromEnv = env.CAIXA_SPLIT_API_KEY?.trim();
+  if (
+    apiKeyFromEnv !== undefined &&
+    apiKeyFromEnv !== "" &&
+    apiKeyFromEnv.length < API_KEY_MIN_LENGTH
+  ) {
+    // Falha fechada no boot: chave curta é adivinhável por força bruta.
+    throw new Error(
+      `CAIXA_SPLIT_API_KEY muito curta: mínimo de ${API_KEY_MIN_LENGTH} caracteres ` +
+        `(gere uma com: openssl rand -hex 24)`,
+    );
+  }
   const apiKey = apiKeyFromEnv !== undefined && apiKeyFromEnv !== "" ? apiKeyFromEnv : randomBytes(24).toString("hex");
   return {
     port: parseIntEnv(env, "PORT", 3000),

@@ -31,6 +31,11 @@ const HEADER_ALIASES: Record<string, string> = {
   reduction_percent: "reductionPercent",
 };
 
+/** Eco truncado nas mensagens de erro (gap 1.3): nunca devolver a célula inteira. */
+function eco(value: string): string {
+  return value.length > 40 ? `${value.slice(0, 40)}…` : value;
+}
+
 export function parseSalesCsv(text: string): CsvParseResult {
   const sales: SaleInput[] = [];
   const errors: string[] = [];
@@ -54,11 +59,11 @@ export function parseSalesCsv(text: string): CsvParseResult {
     const lineNo = i + 1;
     const cells = (nonEmpty[i] ?? "").split(sep).map((c) => c.trim());
     // Rejeição de fórmula/conteúdo malicioso (injeção de CSV): nenhuma
-    // célula pode começar com =, +, @, tab ou CR — o CSV aqui é só dado,
+    // célula pode começar com =, +, @, -, tab ou CR — o CSV aqui é só dado,
     // nunca é executado nem exportado para planilha sem neutralizar.
     let formulaSuspeita = false;
     for (const cell of cells) {
-      if (/^[=+@\t\r]/.test(cell)) {
+      if (/^[=+@\t\r-]/.test(cell)) {
         errors.push(`Linha ${lineNo}: conteúdo suspeito (fórmula) em "${cell.slice(0, 20)}"`);
         formulaSuspeita = true;
       }
@@ -85,28 +90,29 @@ export function parseSalesCsv(text: string): CsvParseResult {
       Number.isNaN(parsedDate.getTime()) ||
       parsedDate.toISOString().slice(0, 10) !== date
     ) {
-      errors.push(`Linha ${lineNo}: data inválida "${date}"`);
+      errors.push(`Linha ${lineNo}: data inválida "${eco(date)}"`);
       continue;
     }
     if (date < "2027-01-01" || date > "2033-12-31") {
       errors.push(`Linha ${lineNo}: data fora do intervalo 2027–2033`);
       continue;
     }
-    const amount = Number(row.amountCents);
+    // Só dígitos: Number() aceitava "1e6" e "0x10" como inteiro válido.
+    const amount = /^\d+$/.test(row.amountCents ?? "") ? Number(row.amountCents) : Number.NaN;
     if (!Number.isInteger(amount) || amount < 100 || amount > 1_000_000_000_000) {
-      errors.push(`Linha ${lineNo}: valor_centavos inválido "${row.amountCents}"`);
+      errors.push(`Linha ${lineNo}: valor_centavos inválido "${eco(row.amountCents ?? "")}"`);
       continue;
     }
     const method = PaymentMethodSchema.safeParse(row.method);
     if (!method.success) {
-      errors.push(`Linha ${lineNo}: meio_pagamento inválido "${row.method}"`);
+      errors.push(`Linha ${lineNo}: meio_pagamento inválido "${eco(row.method ?? "")}"`);
       continue;
     }
     let reductionPercent: 0 | 30 | 60 = 0;
     if (row.reductionPercent !== undefined && row.reductionPercent !== "") {
-      const r = Number(row.reductionPercent);
+      const r = /^\d+$/.test(row.reductionPercent) ? Number(row.reductionPercent) : Number.NaN;
       if (r !== 0 && r !== 30 && r !== 60) {
-        errors.push(`Linha ${lineNo}: reducao_percentual inválida "${row.reductionPercent}" (use 0, 30 ou 60)`);
+        errors.push(`Linha ${lineNo}: reducao_percentual inválida "${eco(row.reductionPercent)}" (use 0, 30 ou 60)`);
         continue;
       }
       reductionPercent = r as 0 | 30 | 60;

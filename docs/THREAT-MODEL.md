@@ -149,3 +149,19 @@
 
 - **URL:** https://canarytokens.com/images/articles/egi5z9nan7ihn5qcfctw9im5w/payments.js — alerta para victorduarterabelo@gmail.com. Tipo URL (nunca credencial): se a URL for acessada, um alerta vai para o e-mail de monitoramento.
 - **Nunca canary do tipo credencial:** tripularia o A1 (Gitleaks) e enfraqueceria a detecção de segredos reais.
+
+## Correções — auditoria 12/12, passadas 3/4 (frente 1, subconjunto B)
+
+- **Gap 1.1 (importante):** limitador de falhas de autenticação por IP antes da
+  comparação da chave (20 falhas/janela → 429 com `Retry-After`; sucesso limpa o
+  contador; mapa com poda e teto de entradas). `CAIXA_SPLIT_API_KEY` de env com
+  menos de 32 caracteres falha fechada no boot; chave guardada em `.api-key`
+  curta demais também barra o boot com instrução de apagar o arquivo.
+- **Gap 1.2 (melhoria):** sintético com teto real de 5.000 vendas no pior caso
+  (schema + guarda no motor).
+- **Gap 1.3 (melhoria):** eco de célula truncado a 40 caracteres nos erros de
+  CSV; `valor_centavos`/`reducao_percentual` só dígitos (`1e6`/`0x10` rejeitados);
+  célula começando com `-` também é tratada como fórmula suspeita.
+- **Gap 1.4 (melhoria):** `tax-rates.json` exige CBS+IBS ≤ 1 (e o par de teste) e
+  datas reais (round-trip) em `updatedAt`, `startDate` das fases e feriados;
+  `parseDate` rejeita data inexistente em vez de rolar para o mês seguinte.

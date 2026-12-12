@@ -55,7 +55,14 @@ export const SyntheticSchema = z
       "paymentMix contém meio de pagamento inválido"),
     seed: z.string().trim().min(1).max(64).default("caixa-split"),
   })
-  .strict();
+  .strict()
+  // Gap 1.2 (auditoria 12/12): o teto declarado é 5.000 vendas, mas
+  // days=365 × dailySalesAvg=500 gerava até ~273 mil (contagem diária até
+  // 1,5× a média). O pior caso tem que caber no teto.
+  .refine(
+    (v) => v.days * Math.max(1, Math.round(v.dailySalesAvg * 1.5)) <= 5000,
+    "synthetic excede o teto de 5000 vendas por simulação (reduza days ou dailySalesAvg)",
+  );
 
 export const CreateSimulationSchema = z
   .object({

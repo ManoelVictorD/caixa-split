@@ -25,7 +25,7 @@ function resolveTaxDataPath(configPath: string): string {
   for (const c of candidates) if (existsSync(c)) return c;
   throw new Error(`Arquivo de alíquotas não encontrado: ${candidates.join(", ")}`);
 }
-import { loadConfig, type AppConfig } from "./config.js";
+import { API_KEY_MIN_LENGTH, loadConfig, type AppConfig } from "./config.js";
 import { CaixaSplitDb } from "./db.js";
 import { ApiError } from "./errors.js";
 import { apiRoutes } from "./routes/api.js";
@@ -80,6 +80,53 @@ function apiKeyMatches(provided: string, expected: string): boolean {
   return timingSafeEqual(a, b);
 }
 
+/**
+ * Limitador de FALHAS de autenticação por IP (auditoria 12/12, passadas
+ * 3/4, gap 1.1): o hook de auth rodava antes do rate limit por chave, então
+ * chave errada nunca contava — força bruta ilimitada. Aqui só falhas contam:
+ * após `maxFailures` na janela, o IP recebe 429 antes mesmo da comparação da
+ * chave. Sucesso limpa o contador do IP. Entradas expiradas são podadas e o
+ * mapa tem teto (o IP mais antigo sai) para não crescer sem limite.
+ */
+function createAuthFailureLimiter(maxFailures: number, windowMs: number) {
+  const MAX_ENTRIES = 10_000;
+  const failures = new Map<string, { count: number; windowStart: number }>();
+  const prune = (now: number): void => {
+    for (const [k, v] of failures) {
+      if (now - v.windowStart >= windowMs) failures.delete(k);
+    }
+  };
+  return {
+    isBlocked(key: string): boolean {
+      const now = Date.now();
+      const entry = failures.get(key);
+      if (!entry) return false;
+      if (now - entry.windowStart >= windowMs) {
+        failures.delete(key);
+        return false;
+      }
+      return entry.count >= maxFailures;
+    },
+    recordFailure(key: string): void {
+      const now = Date.now();
+      prune(now);
+      const entry = failures.get(key);
+      if (!entry) {
+        if (failures.size >= MAX_ENTRIES) {
+          const oldest = failures.keys().next().value;
+          if (oldest !== undefined) failures.delete(oldest);
+        }
+        failures.set(key, { count: 1, windowStart: now });
+        return;
+      }
+      entry.count += 1;
+    },
+    recordSuccess(key: string): void {
+      failures.delete(key);
+    },
+  };
+}
+
 /** Caminho do arquivo da chave gerada (ao lado do banco, fora do Git). */
 export function apiKeyFilePath(dbPath: string): string {
   return join(dirname(resolve(dbPath)), ".api-key");
@@ -113,7 +160,15 @@ export function resolveGeneratedApiKey(config: AppConfig): {
   } catch (err) {
     if ((err as NodeJS.ErrnoException).code !== "ENOENT") throw err;
   }
-  if (stored !== "") return { apiKey: stored, keyPath };
+  if (stored !== "") {
+    if (stored.length < API_KEY_MIN_LENGTH) {
+      throw new Error(
+        `Chave guardada em ${keyPath} é curta demais (mínimo ${API_KEY_MIN_LENGTH} caracteres). ` +
+          "Apague o arquivo para gerar uma chave nova no próximo boot.",
+      );
+    }
+    return { apiKey: stored, keyPath };
+  }
   for (let attempt = 0; attempt < 2; attempt += 1) {
     try {
       writeFileSync(keyPath, config.apiKey + "\n", { mode: 0o600, flag: "wx" });
@@ -121,7 +176,12 @@ export function resolveGeneratedApiKey(config: AppConfig): {
     } catch (err) {
       if ((err as NodeJS.ErrnoException).code !== "EEXIST") throw err;
       const race = readFileSync(keyPath, "utf8").trim();
-      if (race !== "") return { apiKey: race, keyPath };
+      if (race.length >= API_KEY_MIN_LENGTH) return { apiKey: race, keyPath };
+      if (race !== "") {
+        throw new Error(
+          `Chave guardada em ${keyPath} é curta demais (mínimo ${API_KEY_MIN_LENGTH} caracteres).`,
+        );
+      }
       unlinkSync(keyPath);
     }
   }
@@ -216,13 +276,28 @@ export function buildApp(options: BuildAppOptions = {}): BuiltApp {
   }));
 
   // ---- autenticação: X-Api-Key em tudo sob /v1 (exceto /health) -----------
-  app.addHook("onRequest", async (request, _reply) => {
+  // Gap 1.1 (auditoria 12/12): o limitador de falhas por IP roda ANTES da
+  // comparação da chave — tentativa errada conta e, estourado o orçamento
+  // (20 falhas/janela), o IP recebe 429 sem nem comparar a chave.
+  const authFailures = options.disableRateLimit
+    ? null
+    : createAuthFailureLimiter(20, config.rateLimitWindowMs);
+  app.addHook("onRequest", async (request, reply) => {
     if (!request.url.startsWith("/v1/")) return;
     if (request.url === "/v1/health" || request.url.startsWith("/v1/health?")) return;
+    const ip = request.ip;
+    if (authFailures?.isBlocked(ip)) {
+      reply.header("Retry-After", String(Math.ceil(config.rateLimitWindowMs / 1000)));
+      throw ApiError.tooManyRequests(
+        "Muitas tentativas de autenticação falhas; tente novamente mais tarde",
+      );
+    }
     const apiKey = request.headers["x-api-key"];
     if (typeof apiKey !== "string" || !apiKeyMatches(apiKey, config.apiKey)) {
+      authFailures?.recordFailure(ip);
       throw ApiError.unauthorized();
     }
+    authFailures?.recordSuccess(ip);
   });
 
   // ---- rate limit: tudo sob /v1 (exceto /health), 60/min por chave (B8) --
