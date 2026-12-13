@@ -3,7 +3,7 @@ services:
     build: .
     container_name: caixa-split
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     environment:
       # Fixe a chave aqui (ou num .env) para não mudar a cada boot.
       # CAIXA_SPLIT_API_KEY: <redacted>

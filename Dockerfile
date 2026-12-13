@@ -33,6 +33,10 @@ COPY --from=build /app/dist ./dist
 COPY --from=build /app/data/tax-rates.json ./tax-data/tax-rates.json
 ENV CAIXA_SPLIT_TAX_DATA=/app/tax-data/tax-rates.json
 ENV CAIXA_SPLIT_DB_PATH=/app/data/caixa-split.db
+# Dentro do contêiner escuta em todas as interfaces (o padrão do app é
+# loopback); quem limita a exposição é o compose, que publica a porta
+# só em 127.0.0.1 do hospedeiro. Não publique 3000:3000 sem TLS na frente.
+ENV HOST=0.0.0.0
 USER caixasplit
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
