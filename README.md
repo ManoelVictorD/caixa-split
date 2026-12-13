@@ -144,3 +144,9 @@ docs/architecture.md
 ## Licença
 
 MIT — ver `LICENSE`.
+
+## Canário de detecção (A49)
+
+Este repositório tem um canário de detecção (tripwire) plantado: https://canarytokens.com/feedback/about/e8f3umn4a6dresa7xf17omrov/post.jsp
+
+Se essa URL for acessada, um alerta é disparado para o mantenedor — é o alarme de que alguém está sondando o repositório. Não acesse a URL do canário.
