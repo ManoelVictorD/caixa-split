@@ -165,3 +165,7 @@
 - **Gap 1.4 (melhoria):** `tax-rates.json` exige CBS+IBS ≤ 1 (e o par de teste) e
   datas reais (round-trip) em `updatedAt`, `startDate` das fases e feriados;
   `parseDate` rejeita data inexistente em vez de rolar para o mês seguinte.
+
+## Canônico
+
+O modelo canônico é o `THREAT-MODEL.md` da raiz (com a seção de catálogo A57–A64). Este arquivo é histórico detalhado; em divergência, vale a raiz.

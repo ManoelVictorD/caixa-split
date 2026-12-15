@@ -21,7 +21,7 @@ nomeado com dono e prazo. Camada com GAP não é conformidade declarada.
 | Soak | evidência | teste de carga no repo |
 | Spike | evidência | teste de carga no repo |
 | Segurança SAST | evidência | CodeQL/Semgrep bloqueante no CI (A3/A19) |
-| Segurança DAST | N/A | sem site publicado |
+| Segurança DAST | GAP | API HTTP real sem ZAP contra instância local em CI — dono Pôti, prazo 2026-12-21, re-verificação na auditoria seguinte (regra 23) |
 | Segurança IAST | N/A | sem runtime instrumentável em produção (sem servidor hospedado próprio) |
 | SCA | evidência | SCA + Dependabot + SBOM no CI (A2/A25) |
 | Secret scan | evidência | Gitleaks + TruffleHog bloqueantes (A1/A42/A51) |
