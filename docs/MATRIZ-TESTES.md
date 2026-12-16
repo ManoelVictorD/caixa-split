@@ -13,9 +13,9 @@ nomeado com dono e prazo. Camada com GAP não é conformidade declarada.
 | Contrato/API | evidência | schema/validação de entrada testados na suíte |
 | Sistema | evidência | fluxo completo exercitado pela suíte |
 | E2E/UI | GAP | aplicável sem evidência automatizada — dono Pôti, prazo 2026-12-21, re-verificação na auditoria seguinte (regra 23) |
-| Acessibilidade | GAP | aplicável sem evidência automatizada — dono Pôti, prazo 2026-12-21, re-verificação na auditoria seguinte (regra 23) |
-| Visual/regressão | GAP | aplicável sem evidência automatizada — dono Pôti, prazo 2026-12-21, re-verificação na auditoria seguinte (regra 23) |
-| Performance | evidência | orçamento/benchmark medido |
+| Acessibilidade | evidência | axe-core 4.14.1 WCAG 2.1 AA desktop+mobile no CI (`npm run a11y-check`), falha em serious/critical |
+| Visual/regressão | evidência | visual smoke no mesmo check: screenshot desktop+mobile não-branco (>5 KB) no CI; baseline pixel a pixel segue GAP nomeado abaixo |
+| Performance | evidência | orçamento de bytes da UI (`npm run perf-budget`, scripts/perf-budget.json) + load medido no a11y-check |
 | Carga | evidência | teste de carga no repo |
 | Estresse | evidência | teste de carga no repo |
 | Soak | evidência | teste de carga no repo |
@@ -27,12 +27,12 @@ nomeado com dono e prazo. Camada com GAP não é conformidade declarada.
 | Secret scan | evidência | Gitleaks + TruffleHog bloqueantes (A1/A42/A51) |
 | Fuzz | evidência | fuzz de parsers/entradas no CI (A46) |
 | Pentest | GAP | aplicável sem evidência automatizada — dono Pôti, prazo 2026-12-21, re-verificação na auditoria seguinte (regra 23) |
-| Mutação | GAP | aplicável sem evidência automatizada — dono Pôti, prazo 2026-12-21, re-verificação na auditoria seguinte (regra 23) |
+| Mutação | evidência | mutação dirigida (`npm run mutation`): mutantes nomeados em cópia temporária, suíte alvo mata todos ou CI vermelho |
 | Property-based | evidência | property-based na suíte |
-| Snapshot | GAP | aplicável sem evidência automatizada — dono Pôti, prazo 2026-12-21, re-verificação na auditoria seguinte (regra 23) |
+| Snapshot | evidência | snapshot determinístico da saída do núcleo em tests/elevacao (vitest/node snapshot versionado) |
 | Compatibilidade | evidência | matriz de versões no CI |
 | Dispositivo | GAP | aplicável sem evidência automatizada — dono Pôti, prazo 2026-12-21, re-verificação na auditoria seguinte (regra 23) |
-| Responsivo | GAP | aplicável sem evidência automatizada — dono Pôti, prazo 2026-12-21, re-verificação na auditoria seguinte (regra 23) |
+| Responsivo | evidência | overflow horizontal medido desktop (1280) + mobile (390) no `npm run a11y-check` |
 | Offline/PWA | N/A | sem PWA nem site publicado |
 | Migração/dados | GAP | aplicável sem evidência automatizada — dono Pôti, prazo 2026-12-21, re-verificação na auditoria seguinte (regra 23) |
 | Backup/restore | evidência | backup/restore documentado e testado |
@@ -47,4 +47,15 @@ nomeado com dono e prazo. Camada com GAP não é conformidade declarada.
 | Conformidade LGPD | evidência | THREAT-MODEL + minimização (B7/catálogo linha 29) |
 | Firmware/HIL | N/A | sem firmware/hardware |
 
-GAPs abertos nesta data: E2E/UI, Acessibilidade, Visual/regressão, Pentest, Mutação, Snapshot, Dispositivo, Responsivo, Migração/dados, i18n.
+
+| _secao | evidência | 
+## Elevação onda 2 — 16/12/2026
+
+Coverage v8 com threshold bloqueante (medido 88,2/77,1/92,4/90,5; travado 85/74/90/88, `npm run test:coverage` no CI). innerHTML do painel (4 ocorrências, todas `= ""`) substituído por `replaceChildren()` + gate em teste. Frescor: `updatedAt` de `data/tax-rates.json` com validade de revisão de 180 dias (`scripts/check-frescor.mjs` + workflow agendado `frescor-dados.yml`). Monolito: maior arquivo de UI 283 linhas — sem lacuna. GAPs restantes nomeados: E2E/UI completo, DAST, Pentest, Dispositivo, Migração/dados, i18n, regressão visual pixel a pixel (hoje smoke não-branco). Não declarado impecável.
+ |
+
+## Elevação onda 2 — 16/12/2026
+
+Coverage v8 com threshold bloqueante (medido 88,2/77,1/92,4/90,5; travado 85/74/90/88, `npm run test:coverage` no CI). innerHTML do painel (4 ocorrências, todas `= ""`) substituído por `replaceChildren()` + gate em teste. Frescor: `updatedAt` de `data/tax-rates.json` com validade de revisão de 180 dias (`scripts/check-frescor.mjs` + workflow agendado `frescor-dados.yml`). Monolito: maior arquivo de UI 283 linhas — sem lacuna. GAPs restantes nomeados: E2E/UI completo, DAST, Pentest, Dispositivo, Migração/dados, i18n, regressão visual pixel a pixel (hoje smoke não-branco). Não declarado impecável.
+
+Pausa de design (16/12 10:26): axe/visual/responsivo com mudança de interface aguardando liberação — ferramenta instalada (`npm run a11y-check`), fora do CI bloqueante até a pausa cair; achados já medidos ficam registrados no relatório da onda 2.

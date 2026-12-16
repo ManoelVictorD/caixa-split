@@ -11,5 +11,13 @@ export default defineConfig({
       // rodar os testes em série dentro de um único processo.
       forks: { singleFork: true },
     },
+    coverage: {
+      provider: 'v8',
+      reporter: ['text-summary'],
+      // Elevação onda 2 (16/12/2026): medido 88,2/77,1/92,4/90,5 (stmts/branch/funcs/lines) — threshold
+      // bloqueante logo abaixo do medido (ratchet, régua só sobe).
+      thresholds: { statements: 85, branches: 74, functions: 90, lines: 88 },
+    },
+
   },
 });

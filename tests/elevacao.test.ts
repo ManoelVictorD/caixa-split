@@ -1,0 +1,38 @@
+// elevacao.test.ts — onda 2 (16/12/2026): innerHTML fora do painel,
+// frescor das alíquotas, snapshot do núcleo e performance do motor.
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { generateSyntheticSales, simulate } from "../src/engine.js";
+import { loadTaxData } from "../src/tax-data.js";
+
+const tax = loadTaxData("data/tax-rates.json");
+
+describe("elevação onda 2", () => {
+  it("painel sem innerHTML (DOM/textContent apenas)", () => {
+    const app = readFileSync("src/panel/app.js", "utf8");
+    expect(app).not.toContain("innerHTML");
+  });
+  it("frescor: alíquotas revisadas há no máximo 180 dias", () => {
+    const idade = (Date.now() - Date.parse(tax.updatedAt)) / 86400000;
+    expect(idade).toBeGreaterThanOrEqual(0);
+    expect(idade).toBeLessThanOrEqual(180);
+  });
+  it("snapshot determinístico do núcleo", () => {
+    const res = simulate(
+      [{ date: "2027-08-02", amountCents: 100_000, method: "pix-chave", reductionPercent: 0 }],
+      { phase: "2027-08", taxDueDay: 25, creditRate: 0, initialCashCents: 0 }, tax);
+    expect({ retido: res.totalWithheldCents, devido: res.totalTaxDueCents,
+      gap: res.peakGapCents, gapData: res.peakGapDate }).toMatchSnapshot();
+  });
+  it("teto de vendas sintéticas barra explosão (mata mutante)", () => {
+    expect(() => generateSyntheticSales({ days: 365, dailySalesAvg: 100, avgSaleCents: 1000,
+      startDate: "2027-08-02", seed: "x", paymentMix: { "pix-chave": 1 } })).toThrow(/5000/);
+  });
+  it("performance: 200 simulações bem abaixo de 2s", () => {
+    const t0 = performance.now();
+    for (let i = 0; i < 200; i++) simulate(
+      [{ date: "2027-08-02", amountCents: 100_000, method: "pix-chave", reductionPercent: 0 }],
+      { phase: "2027-08", taxDueDay: 25, creditRate: 0, initialCashCents: 0 }, tax);
+    expect(performance.now() - t0).toBeLessThan(2000);
+  });
+});

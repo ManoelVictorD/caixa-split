@@ -21,7 +21,7 @@ const fmtDate = (iso) => {
 
 function buildMixInputs() {
   const grid = $("mixGrid");
-  grid.innerHTML = "";
+  grid.replaceChildren();
   for (const [key, label, def] of METHODS) {
     const lab = document.createElement("label");
     const span = document.createElement("span");
@@ -122,7 +122,7 @@ async function runSimulation() {
 function render(result) {
   $("results").hidden = false;
   const kpis = $("kpis");
-  kpis.innerHTML = "";
+  kpis.replaceChildren();
   const cards = [
     { label: "Gap máximo de capital de giro", value: brl(result.peakGapCents), sub: `pico em ${fmtDate(result.peakGapDate)}`, cls: "alert" },
     { label: "Caixa final — sem split", value: brl(result.finalBalanceNoSplitCents), sub: `${result.salesCount} vendas · ${brl(result.grossCents)} brutas`, cls: "" },
@@ -145,7 +145,7 @@ function render(result) {
   drawMonthlyChart(result.monthly);
 
   const tbody = document.querySelector("#monthlyTable tbody");
-  tbody.innerHTML = "";
+  tbody.replaceChildren();
   for (const m of result.monthly) {
     const tr = document.createElement("tr");
     const cells = [
@@ -167,7 +167,7 @@ function render(result) {
   }
 
   const ul = $("assumptions");
-  ul.innerHTML = "";
+  ul.replaceChildren();
   for (const a of result.assumptions) {
     const li = document.createElement("li");
     li.textContent = a;

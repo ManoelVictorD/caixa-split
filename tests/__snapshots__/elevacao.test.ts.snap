@@ -1,0 +1,10 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`elevação onda 2 > snapshot determinístico do núcleo 1`] = `
+{
+  "devido": 11300,
+  "gap": 11300,
+  "gapData": "2027-08-02",
+  "retido": 11300,
+}
+`;
