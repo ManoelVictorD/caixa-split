@@ -96,9 +96,15 @@
       </details>
 
       <button id="runBtn" type="button">Rodar simulação</button>
-      <p id="error" class="error" hidden></p>
+      <p id="error" class="error" role="alert" hidden></p>
+      <p id="estado-carregando" class="estado-carregando" role="status" aria-busy="true" hidden>Carregando a simulação do split…</p>
     </section>
 
+    <section class="results estado-vazio" id="estado-vazio" aria-label="Sem simulação ainda">
+      <div class="vazio-split" aria-hidden="true"><span class="vazio-barra sem"></span><span class="vazio-barra com"></span></div>
+      <h2>Nenhuma simulação ainda</h2>
+      <p>Informe a chave de API, ajuste o mix de meios de pagamento e rode a primeira simulação para ver o rombo dia a dia: a área entre o caixa <strong>sem split</strong> e o caixa <strong>com split</strong> é o capital de giro que a empresa precisa ter a mais.</p>
+    </section>
     <section class="results" id="results" hidden aria-label="Resultado">
       <div class="kpis" id="kpis"></div>
 

@@ -20,7 +20,8 @@
     "perf-budget": "node scripts/perf-budget.mjs",
     "mutation": "node scripts/mutation-check.mjs",
     "test:coverage": "vitest run --coverage",
-    "check-frescor": "node scripts/check-frescor.mjs"
+    "check-frescor": "node scripts/check-frescor.mjs",
+    "test:qa-visual": "node scripts/qa-visual.mjs"
   },
   "dependencies": {
     "@fastify/helmet": "^13.0.2",
@@ -40,6 +41,7 @@
     "eslint": "^9.36.0",
     "fast-check": "^4.11.0",
     "playwright-core": "1.55.0",
+    "pngjs": "7.0.0",
     "tsx": "^4.20.5",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.44.1",

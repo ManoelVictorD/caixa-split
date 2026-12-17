@@ -99,6 +99,7 @@ async function runSimulation() {
   const btn = $("runBtn");
   btn.disabled = true;
   btn.textContent = "Simulando…";
+  $("estado-carregando").hidden = false;
   try {
     const resp = await fetch("/v1/simulations", {
       method: "POST",
@@ -116,10 +117,12 @@ async function runSimulation() {
   } finally {
     btn.disabled = false;
     btn.textContent = "Rodar simulação";
+    $("estado-carregando").hidden = true;
   }
 }
 
 function render(result) {
+  $("estado-vazio").hidden = true;
   $("results").hidden = false;
   const kpis = $("kpis");
   kpis.replaceChildren();

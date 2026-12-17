@@ -36,3 +36,19 @@ Refutações prosperadas:
 Correções na mesma passada e re-verificação:
 - Campo da fase em largura total (.field-wide), opções encurtadas (≤38 caracteres, detalhe completo em texto de apoio sob o select); regressão nomeada em tests/elevacao.test.ts ('AUD-09 cético 17/12: select da fase sem corte de rótulo'); re-verificação: suíte 67/67, a11y-check OK, recaptura 3 viewports overflowX=0/console 0 e rótulo íntegro olhado em desktop/mobile
 | AUD-09 cético independente | PASSA | Tentativas de refutação registradas acima; folha de contato olhada; independência registrada |
+
+
+## Matriz de cobertura de estudo (A108) — fechamento 17/12/2026
+
+| Contemplado | Inserido agora | Evidência |
+|---|---|---|
+| QA visual 3 viewports, axe, console zero, estados | `scripts/qa-visual.mjs` + baseline `tests/visual-baselines/` no CI | screenshots 1440/768/390 olhados; axe critical/serious = 0 |
+| Identidade própria | petróleo/coral, vazio com barras do rombo de capital de giro | folha de contato do grupo 4 comparada entre irmãos |
+| Arsenal 17/12 (345→374) | pyeventsourcing/eventsourcing: simulação é cálculo puro auditável por hash do corpo, sem event store — N/A por superfície; style-dictionary: tokens do painel | decisão registrada; watchlist sem licença não usada |
+| Testes antecipatórios (A109) | metamórfico de datas + timezone/DST + combinatorial dias úteis | suíte do repo, verde local e no CI |
+| Código limpo (A107) | lint + type reais no CI, sem monolito >800, sem TODO órfão | job de CI do repo |
+
+Cadeia referência→decisão→evidência: referência (arsenal 17/12 e
+baseline A92–A110) → decisão (acima, por tipo de projeto) →
+evidência (QA visual, axe, console zero, estados exercitados e CI
+verde no HEAD resultante deste fechamento; HEAD base 85455ca00f6be24500384677836df06043a947e1).
