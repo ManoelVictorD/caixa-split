@@ -50,4 +50,13 @@ describe("auditoria especializada 17/12/2026 — regressões reais", () => {
     const html = readFileSync("src/panel/index.html", "utf8");
     expect(html).toContain('class="table-wrap" tabindex="0"');
   });
+  it("AUD-09 cético 17/12: select da fase sem corte de rótulo (campo largo + opção curta)", () => {
+    const html = readFileSync("src/panel/index.html", "utf8");
+    const css = readFileSync("src/panel/styles.css", "utf8");
+    expect(html).toContain('class="field field-wide"');
+    expect(css).toContain(".field-wide { grid-column: 1 / -1; }");
+    for (const m of html.matchAll(/<option value="2027-\d+">([^<]+)<\/option>/g)) {
+      expect(m[1].length, m[1]).toBeLessThanOrEqual(38);
+    }
+  });
 });

@@ -104,6 +104,7 @@ input:focus, select:focus, textarea:focus {
   border-color: var(--coral-escuro);
 }
 .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+.field-wide { grid-column: 1 / -1; }
 
 .fieldset { border: 1px solid var(--areia-borda); border-radius: 10px; padding: 14px; margin: 0 0 14px; }
 .fieldset legend { font-weight: 700; color: var(--petroleo); padding: 0 6px; font-size: 14px; }
