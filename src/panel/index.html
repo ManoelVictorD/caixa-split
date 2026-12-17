@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
   <title>caixa-split — Simulador de caixa com split payment</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Crect width=%27100%27 height=%27100%27 rx=%2720%27 fill=%27%230e4d64%27/%3E%3Ctext x=%2750%27 y=%2768%27 font-size=%2756%27 text-anchor=%27middle%27 fill=%27%23ff7a59%27%3E%E2%82%A2%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="/panel/styles.css">
@@ -31,7 +31,7 @@
     <section class="card form-card" aria-label="Parâmetros da simulação">
       <h2>Parâmetros da simulação</h2>
 
-      <form class="field" autocomplete="off" onsubmit="return false">
+      <form class="field" autocomplete="off">
         <label for="apiKey">Chave de API (X-Api-Key)</label>
         <input id="apiKey" type="password" autocomplete="off" placeholder="Cole a chave (arquivo .api-key ao lado do banco)">
         <small>Fica só na memória desta aba — fechar a aba esquece a chave. Sem ela, a API devolve 401.</small>
