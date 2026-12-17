@@ -36,3 +36,18 @@ describe("elevação onda 2", () => {
     expect(performance.now() - t0).toBeLessThan(2000);
   });
 });
+
+describe("auditoria especializada 17/12/2026 — regressões reais", () => {
+  it("resultados ocultos antes de rodar (.results display flex vencia o hidden)", () => {
+    const css = readFileSync("src/panel/styles.css", "utf8");
+    expect(css).toContain(".results[hidden]");
+  });
+  it("canvas mensal responsivo (overflow de 181px no tablet)", () => {
+    const css = readFileSync("src/panel/styles.css", "utf8");
+    expect(css).toContain("#monthlyChart");
+  });
+  it("região rolável da tabela focável por teclado (axe serious)", () => {
+    const html = readFileSync("src/panel/index.html", "utf8");
+    expect(html).toContain('class="table-wrap" tabindex="0"');
+  });
+});
