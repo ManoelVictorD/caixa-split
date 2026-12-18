@@ -220,7 +220,7 @@ try {
   // log de rede no console e não contamina o console-zero acima).
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, bypassCSP: true });
   await mockApi(page);
-  
+
   await page.goto(url, { waitUntil: "domcontentloaded", timeout: 30000 });
   await page.waitForTimeout(400);
   checa("estado vazio (empty): nenhuma simulação ainda com próxima ação",

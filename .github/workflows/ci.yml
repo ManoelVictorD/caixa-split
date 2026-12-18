@@ -5,6 +5,9 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 # A23 — permissões mínimas do CI. O write de security-events vive só no
 # job do Semgrep (upload do SARIF); o resto é só-leitura.
@@ -26,7 +29,7 @@ jobs:
           # A32 — runtime com o patch de segurança vigente (Node ≥ 24.24.0).
           node-version: 24.24.0
           cache: npm
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run test:coverage
@@ -50,7 +53,7 @@ jobs:
         with:
           node-version: 24.24.0
           cache: npm
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       - run: npm audit --audit-level=high
 
   docker:

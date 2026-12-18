@@ -48,7 +48,7 @@ nomeado com dono e prazo. Camada com GAP não é conformidade declarada.
 | Firmware/HIL | N/A | sem firmware/hardware |
 
 
-| _secao | evidência | 
+| _secao | evidência |
 ## Elevação onda 2 — 16/12/2026
 
 Coverage v8 com threshold bloqueante (medido 88,2/77,1/92,4/90,5; travado 85/74/90/88, `npm run test:coverage` no CI). innerHTML do painel (4 ocorrências, todas `= ""`) substituído por `replaceChildren()` + gate em teste. Frescor: `updatedAt` de `data/tax-rates.json` com validade de revisão de 180 dias (`scripts/check-frescor.mjs` + workflow agendado `frescor-dados.yml`). Monolito: maior arquivo de UI 283 linhas — sem lacuna. GAPs restantes nomeados: E2E/UI completo, DAST, Pentest, Dispositivo, Migração/dados, i18n, regressão visual pixel a pixel (hoje smoke não-branco). Não declarado impecável.
