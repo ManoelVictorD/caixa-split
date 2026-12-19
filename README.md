@@ -6,6 +6,10 @@ O split payment (LC 214/2025, arts. 31 a 35) tira o imposto do caixa **no dia do
 
 O **caixa-split** é o único simulador de caixa com split payment: você envia a razão de vendas (JSON/CSV) ou gera uma razão sintética, e ele mostra, dia a dia, quanto de caixa some com o split, qual o gap de capital de giro, quanto volta de excedente e o impacto mês a mês — antes de 2027 chegar.
 
+## Captura de tela
+
+![Captura de tela da interface do projeto](tests/visual-baselines/desktop.png)
+
 ## A dor (validada — 6 perguntas)
 
 1. **Quem paga?** Empresas B2B do regime regular (Lucro Real/Presumido) e contadores/ERPs que atendem essas empresas.
