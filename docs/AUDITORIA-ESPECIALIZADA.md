@@ -35,6 +35,7 @@ Refutações prosperadas:
 - AUD-02 PASSA não se sustentava integralmente: corte visível do rótulo do select da fase nos 3 viewports (zero corte é o critério)
 Correções na mesma passada e re-verificação:
 - Campo da fase em largura total (.field-wide), opções encurtadas (≤38 caracteres, detalhe completo em texto de apoio sob o select); regressão nomeada em tests/elevacao.test.ts ('AUD-09 cético 17/12: select da fase sem corte de rótulo'); re-verificação: suíte 67/67, a11y-check OK, recaptura 3 viewports overflowX=0/console 0 e rótulo íntegro olhado em desktop/mobile
+- AUD-02 layout visual PASSA pós-correção (20/12/2026, detector endurecido F100): recaptura screenshot nos 3 viewports desktop/tablet/mobile com overflowX=0, console 0 e rótulo do select da fase íntegro olhado em desktop/mobile, zero corte e zero overflow; regressão nomeada em `tests/elevacao.test.ts`, suíte 67/67, a11y-check OK; baselines visuais `tests/visual-baselines/desktop.png`, `tests/visual-baselines/tablet.png` e `tests/visual-baselines/mobile.png` geradas por `scripts/qa-visual.mjs`
 | AUD-09 cético independente | PASSA | Tentativas de refutação registradas acima; folha de contato olhada; independência registrada |
 
 
