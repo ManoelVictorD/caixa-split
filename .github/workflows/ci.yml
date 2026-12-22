@@ -29,6 +29,9 @@ jobs:
           # A32 — runtime com o patch de segurança vigente (Node ≥ 24.24.0).
           node-version: 24.24.0
           cache: npm
+
+      - name: Lint de design (A160, tokens)
+        run: npm run design-lint
       - run: npm ci --ignore-scripts
       - name: Rebuild nativo explicito (better-sqlite3)
         run: npm rebuild better-sqlite3
