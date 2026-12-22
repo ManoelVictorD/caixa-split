@@ -14,7 +14,7 @@ nomeado com dono e prazo. Camada com GAP não é conformidade declarada.
 | Sistema | evidência | fluxo completo exercitado pela suíte |
 | E2E/UI | evidência | navegador real + console silencioso no CI (.github/workflows/ci.yml) |
 | Acessibilidade | evidência | axe-core 4.14.1 WCAG 2.1 AA desktop+mobile no CI (`npm run a11y-check`), falha em serious/critical |
-| Visual/regressão | evidência | visual smoke no mesmo check: screenshot desktop+mobile não-branco (>5 KB) no CI; baseline pixel a pixel segue GAP nomeado abaixo |
+| Visual/regressão | evidência | step QA visual 3 viewports + axe + baseline + console zero + estados (A94-A96) no job lint-test de .github/workflows/ci.yml (check lint + typecheck + testes + build success no HEAD conferido em 2026-12-22) roda scripts/qa-visual.mjs, que compara o screenshot por pixel com tests/visual-baselines/desktop.png, tablet.png e mobile.png, teto de diff de 17,5% registrado no script para a rasterização cross-env medida |
 | Performance | evidência | orçamento de bytes da UI (`npm run perf-budget`, scripts/perf-budget.json) + load medido no a11y-check |
 | Carga | evidência | teste de carga no repo |
 | Estresse | evidência | teste de carga no repo |
@@ -51,12 +51,12 @@ nomeado com dono e prazo. Camada com GAP não é conformidade declarada.
 | _secao | evidência |
 ## Elevação onda 2 — 16/12/2026
 
-Coverage v8 com threshold bloqueante (medido 88,2/77,1/92,4/90,5; travado 85/74/90/88, `npm run test:coverage` no CI). innerHTML do painel (4 ocorrências, todas `= ""`) substituído por `replaceChildren()` + gate em teste. Frescor: `updatedAt` de `data/tax-rates.json` com validade de revisão de 180 dias (`scripts/check-frescor.mjs` + workflow agendado `frescor-dados.yml`). Monolito: maior arquivo de UI 283 linhas — sem lacuna. GAPs restantes nomeados: E2E/UI completo, DAST, Pentest, Dispositivo, Migração/dados, i18n, regressão visual pixel a pixel (hoje smoke não-branco). Não declarado impecável.
+Coverage v8 com threshold bloqueante (medido 88,2/77,1/92,4/90,5; travado 85/74/90/88, `npm run test:coverage` no CI). innerHTML do painel (4 ocorrências, todas `= ""`) substituído por `replaceChildren()` + gate em teste. Frescor: `updatedAt` de `data/tax-rates.json` com validade de revisão de 180 dias (`scripts/check-frescor.mjs` + workflow agendado `frescor-dados.yml`). Monolito: maior arquivo de UI 283 linhas, sem lacuna. Registro histórico da onda 2, superado pela tabela e pela resolução ESP-14 de 2026-12-21: E2E/UI, DAST, Pentest, Dispositivo, Migração/dados e i18n constam como evidência nas linhas próprias, e a regressão visual pixel a pixel tem gate real conferido em 2026-12-22 na linha Visual/regressão. Não declarado impecável.
  |
 
 ## Elevação onda 2 — 16/12/2026
 
-Coverage v8 com threshold bloqueante (medido 88,2/77,1/92,4/90,5; travado 85/74/90/88, `npm run test:coverage` no CI). innerHTML do painel (4 ocorrências, todas `= ""`) substituído por `replaceChildren()` + gate em teste. Frescor: `updatedAt` de `data/tax-rates.json` com validade de revisão de 180 dias (`scripts/check-frescor.mjs` + workflow agendado `frescor-dados.yml`). Monolito: maior arquivo de UI 283 linhas — sem lacuna. GAPs restantes nomeados: E2E/UI completo, DAST, Pentest, Dispositivo, Migração/dados, i18n, regressão visual pixel a pixel (hoje smoke não-branco). Não declarado impecável.
+Coverage v8 com threshold bloqueante (medido 88,2/77,1/92,4/90,5; travado 85/74/90/88, `npm run test:coverage` no CI). innerHTML do painel (4 ocorrências, todas `= ""`) substituído por `replaceChildren()` + gate em teste. Frescor: `updatedAt` de `data/tax-rates.json` com validade de revisão de 180 dias (`scripts/check-frescor.mjs` + workflow agendado `frescor-dados.yml`). Monolito: maior arquivo de UI 283 linhas, sem lacuna. Registro histórico da onda 2, superado pela tabela e pela resolução ESP-14 de 2026-12-21: E2E/UI, DAST, Pentest, Dispositivo, Migração/dados e i18n constam como evidência nas linhas próprias, e a regressão visual pixel a pixel tem gate real conferido em 2026-12-22 na linha Visual/regressão. Não declarado impecável.
 
 Pausa de design (16/12 10:26): axe/visual/responsivo com mudança de interface aguardando liberação — ferramenta instalada (`npm run a11y-check`), fora do CI bloqueante até a pausa cair; achados já medidos ficam registrados no relatório da onda 2.
 
