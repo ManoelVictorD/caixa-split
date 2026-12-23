@@ -25,7 +25,7 @@ const isoDate = z
   }, "data inválida")
   .refine((v) => v >= "2027-01-01" && v <= "2033-12-31", "data fora do intervalo 2027–2033");
 
-export const SaleSchema = z
+const SaleSchema = z
   .object({
     date: isoDate.describe("Data da venda (YYYY-MM-DD)"),
     amountCents: z

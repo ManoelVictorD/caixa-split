@@ -98,3 +98,17 @@ aprovada e não foram usadas.
 ## ESP-20: runbook e taxa de queima (2026-12-22)
 
 Procedimento de incidente deste projeto em [`docs/RUNBOOK.md`](RUNBOOK.md): sintomas reais da stack, onde olhar logs, métricas e health, diagnóstico passo a passo, mitigação, rollback, alerta por taxa de queima do orçamento de erro do SLO de 99% (14,4x em 1 h/5 min e 6x em 6 h/30 min, com a tradução para a medição real do projeto), escalação e pós-incidente. Gate executável no CI em `tests/runbook-esp20.test.ts` cobra as seções obrigatórias e os limiares numéricos.
+
+## ESP-17 Código limpo: knip como gate (2026-12-23)
+
+- Veredito: PASSA. Código morto e dependência sem uso viraram gate
+  executável: knip 6.57.0 fixado em devDependencies, configuração em
+  `knip.json` com as entradas reais do projeto, script `npm run knip` e
+  passo próprio no CI (`.github/workflows/ci.yml`) que reprova em
+  qualquer achado. Gate rodado localmente com dependências instaladas
+  antes do commit.
+- Achados da primeira rodada e destino de cada um: 2 dependências apontadas, axe-core e pngjs, carregadas fora de import em scripts/a11y-check.mjs e scripts/qa-visual.mjs, exceções nomeadas em ignoreDependencies. 3 exports mortos e 3 tipos exportados mortos com uso interno mantido e export removido: isBusinessDay em src/dates.ts, mulberry32, PaymentMethod, DailyPoint e MonthlyImpact em src/engine.ts, SaleSchema em src/schemas.ts. Typecheck e suíte completa verdes após a limpeza.
+- Exceção nomeada na configuração, quando existe, é só para dependência
+  carregada fora de import (leitura do arquivo em `node_modules` ou
+  `requireTools`), uso real que o knip não enxerga. Nenhum achado foi
+  silenciado sem justificativa e o gate não foi enfraquecido.

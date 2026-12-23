@@ -24,7 +24,8 @@
     "check-frescor": "node scripts/check-frescor.mjs",
     "test:qa-visual": "node scripts/qa-visual.mjs",
     "teclado-check": "node scripts/teclado-check.mjs",
-    "format-check": "node scripts/format-check.mjs"
+    "format-check": "node scripts/format-check.mjs",
+    "knip": "knip"
   },
   "dependencies": {
     "@fastify/helmet": "^13.0.2",
@@ -43,6 +44,7 @@
     "axe-core": "4.14.1",
     "eslint": "^9.36.0",
     "fast-check": "^4.11.0",
+    "knip": "6.57.0",
     "playwright-core": "1.55.0",
     "pngjs": "7.0.0",
     "tsx": "^4.20.5",

@@ -23,7 +23,7 @@ export function addDays(d: Date, n: number): Date {
   return out;
 }
 
-export function isBusinessDay(d: Date, holidays: ReadonlySet<string>): boolean {
+function isBusinessDay(d: Date, holidays: ReadonlySet<string>): boolean {
   const dow = d.getUTCDay();
   if (dow === 0 || dow === 6) return false;
   return !holidays.has(formatDate(d));

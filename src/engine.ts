@@ -28,7 +28,7 @@ import type { TaxData } from "./tax-data.js";
  *   ter para atravessar o período com split.
  */
 
-export type PaymentMethod =
+type PaymentMethod =
   | "pix-chave"
   | "pix-qr-estatico"
   | "ted"
@@ -52,7 +52,7 @@ export interface SimulationParams {
   initialCashCents: number;
 }
 
-export interface DailyPoint {
+interface DailyPoint {
   date: string;
   receivedNoSplitCents: number;
   taxPaidNoSplitCents: number;
@@ -63,7 +63,7 @@ export interface DailyPoint {
   gapCents: number;
 }
 
-export interface MonthlyImpact {
+interface MonthlyImpact {
   month: string;
   grossCents: number;
   withheldCents: number;
@@ -108,7 +108,7 @@ function hashSeed(seed: string): number {
 }
 
 /** PRNG determinístico (mulberry32) — mesmo seed, mesma razão sintética. */
-export function mulberry32(seed: number): () => number {
+function mulberry32(seed: number): () => number {
   let a = seed;
   return () => {
     a |= 0;
