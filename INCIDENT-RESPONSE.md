@@ -44,19 +44,40 @@
 
 ## Comando de incidente (ESP-10, 2026-12-25)
 
-Referencia: Google SRE Workbook, gestao de incidente com papeis nomeados.
-Cenario deste projeto: API do simulador de split payment fora do ar, calculo de retencao errado publicado ou chave de API vazada.
+O caixa-split simula, dia a dia, quanto do caixa some quando o split
+payment retém IBS e CBS na liquidação. Incidente, aqui, é número de
+retenção errado orientando decisão de capital de giro, chave de API
+exposta ou a API do simulador fora do ar para quem integrou. A razão de
+vendas enviada é processada em memória e descartada; o que persiste no
+SQLite é só o resumo agregado, e é esse resumo que pode ficar
+contaminado por um cálculo defeituoso. Papéis nomeados seguem o Google
+SRE Workbook.
 
-- **Comandante do incidente:** Manoel Victor Duarte, mantenedor. Decide
-  conter, reverter ou despublicar, e declara o fim do incidente. Se ele
-  estiver indisponivel, ninguem publica correcao em nome do projeto: o
-  estado seguro e conter e aguardar, nunca improvisar publicacao.
-- **Operacoes:** quem executa a contencao e a correcao, hoje o proprio
-  mantenedor com apoio da Poti. Registra cada acao com horario e HEAD.
-- **Comunicacao:** quem avisa quem reportou e, se houver dado de terceiro
-  envolvido, prepara a comunicacao devida. Hoje o mantenedor, pelo canal
-  do `SECURITY.md`, sem prometer prazo que nao possa cumprir.
-- **Documento vivo do estado:** uma unica nota do incidente com sintoma,
-  alcance, decisoes, horarios e HEAD afetado e corrigido, atualizada a
-  cada mudanca de estado ate o encerramento. Sem documento vivo, o
-  incidente nao esta sob comando.
+Abre-se o incidente quando um caso conhecido de conferência diverge do
+esperado em qualquer fase ou meio de pagamento, quando respostas de erro
+da API sobem de forma sustentada para requisições válidas, quando
+tentativas com chave errada se repetem em rajada, ou quando chega relato
+para victorduarterabelo@gmail.com com o assunto
+`[caixa-split] vulnerabilidade`. Erro de cálculo confirmado não espera
+janela de manutenção: ele contamina simulação nova a cada chamada.
+
+Quem comanda é Manoel Victor Duarte: só ele autoriza revogar a chave,
+derrubar o serviço, apagar resumos agregados contaminados ou declarar o
+fim. Operações executa, com o mantenedor e apoio da Pôti, parando o
+contêiner ou revertendo para a imagem e o commit íntegros anteriores,
+trocando a variável de ambiente da `X-Api-Key` e rodando a suíte que
+cobre retenção, excedente e gap antes de reabrir. Comunicação avisa quem
+relatou em até cinco dias úteis, com correção crítica em até 24 horas
+após a confirmação, e diz com todas as letras quais simulações da
+janela afetada devem ser refeitas, lembrando que o simulador é
+informativo e não substitui o contador da empresa.
+
+A reversão tem três provas, não uma: caso de conferência fechando no
+centavo, chave antiga recusada e chave nova aceita, e resumo agregado
+regravado sem o período defeituoso ou marcado como descartado. Sem as
+três, o serviço não volta a ser apresentado como confiável.
+
+Documento vivo do estado: nota única com o sintoma, a fase e o meio de
+pagamento afetados, horários, HEAD e imagem envolvidos, decisão do
+comandante, destino dado aos resumos do SQLite e as três provas acima,
+atualizada a cada mudança até o encerramento pelo comandante.
