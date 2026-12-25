@@ -44,7 +44,7 @@ function updateMixTotal() {
   const total = [...document.querySelectorAll("#mixGrid input")]
     .reduce((s, el) => s + (Number(el.value) || 0), 0);
   const el = $("mixTotal");
-  el.textContent = `Total do mix: ${total}% — precisa somar 100%.`;
+  el.textContent = `Total do mix: ${total}%, precisa somar 100%.`;
   el.style.color = total === 100 ? "#0C4A6E" : "#dc2626";
   return total === 100;
 }
@@ -62,7 +62,7 @@ async function runSimulation() {
   errorEl.hidden = true;
   const apiKey = $("apiKey").value.trim();
   if (!apiKey) {
-    errorEl.textContent = "Informe a chave de API (X-Api-Key) — ela é gerada no boot do servidor e guardada em data/.api-key (modo 0600).";
+    errorEl.textContent = "Informe a chave de API (X-Api-Key), ela é gerada no boot do servidor e guardada em data/.api-key (modo 0600).";
     errorEl.hidden = false;
     return;
   }
@@ -128,8 +128,8 @@ function render(result) {
   kpis.replaceChildren();
   const cards = [
     { label: "Gap máximo de capital de giro", value: brl(result.peakGapCents), sub: `pico em ${fmtDate(result.peakGapDate)}`, cls: "alert" },
-    { label: "Caixa final — sem split", value: brl(result.finalBalanceNoSplitCents), sub: `${result.salesCount} vendas · ${brl(result.grossCents)} brutas`, cls: "" },
-    { label: "Caixa final — com split", value: brl(result.finalBalanceSplitCents), sub: `diferença final: ${brl(result.finalGapCents)}`, cls: "" },
+    { label: "Caixa final, sem split", value: brl(result.finalBalanceNoSplitCents), sub: `${result.salesCount} vendas · ${brl(result.grossCents)} brutas`, cls: "" },
+    { label: "Caixa final, com split", value: brl(result.finalBalanceSplitCents), sub: `diferença final: ${brl(result.finalGapCents)}`, cls: "" },
     { label: "Imposto retido no período", value: brl(result.totalWithheldCents), sub: `devolvido: ${brl(result.totalRefundedCents)}`, cls: "good" },
     { label: "Vendas fora da fase", value: String(result.uncoveredSalesCount), sub: `${brl(result.uncoveredSalesCents)} sem retenção`, cls: "" },
     { label: "Dias com caixa abaixo do inicial", value: String(result.daysBelowInitialCash), sub: "com split, vs. caixa inicial", cls: result.daysBelowInitialCash > 0 ? "alert" : "good" },

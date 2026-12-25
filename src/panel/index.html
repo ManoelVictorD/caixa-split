@@ -4,13 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
-  <title>caixa-split — Simulador de caixa com split payment</title>
+  <title>caixa-split: Simulador de caixa com split payment</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Crect width=%27100%27 height=%27100%27 rx=%2720%27 fill=%27%230e4d64%27/%3E%3Ctext x=%2750%27 y=%2768%27 font-size=%2756%27 text-anchor=%27middle%27 fill=%27%23ff7a59%27%3E%E2%82%A2%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="/panel/styles.css">
   <script src="/panel/frame-buster.js"></script>
 <link rel="stylesheet" href="elevacao-a11y.css">
-<meta property="og:title" content="caixa-split — Simulador de caixa com split payment">
-<meta property="og:description" content="Simulador de caixa com split payment da reforma tributária — veja o rombo dia a dia antes de 2027.">
+<meta property="og:title" content="caixa-split: Simulador de caixa com split payment">
+<meta property="og:description" content="Simulador de caixa com split payment da reforma tributária: veja o rombo dia a dia antes de 2027.">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#111827">
@@ -29,7 +29,7 @@
   </header>
 
   <div class="disclaimer" role="note">
-    <strong>Simulador informativo — não é consultoria tributária.</strong>
+    <strong>Simulador informativo, não é consultoria tributária.</strong>
     Os valores são uma projeção com as alíquotas de referência (CBS 11,2% + IBS 0,1% em 2027) e as
     premissas editáveis em <code>data/tax-rates.json</code>. Confirme com o seu contador antes de decidir qualquer coisa.
   </div>
@@ -41,15 +41,15 @@
       <form class="field" autocomplete="off">
         <label for="apiKey">Chave de API (X-Api-Key)</label>
         <input id="apiKey" type="password" autocomplete="off" placeholder="Cole a chave (arquivo .api-key ao lado do banco)">
-        <small>Fica só na memória desta aba — fechar a aba esquece a chave. Sem ela, a API devolve 401.</small>
+        <small>Fica só na memória desta aba, fechar a aba esquece a chave. Sem ela, a API devolve 401.</small>
       </form>
 
       <div class="grid-2">
         <label class="field field-wide">
           <span>Fase do split</span>
           <select id="phase">
-            <option value="2027-08">Fase 1 — 02/08/2027 · Pix, TED, TEF</option>
-            <option value="2027-10">Fase 2 — 04/10/2027 · + boleto/Pix</option>
+            <option value="2027-08">Fase 1, 02/08/2027 · Pix, TED, TEF</option>
+            <option value="2027-10">Fase 2, 04/10/2027 · + boleto/Pix</option>
           </select>
           <small>Fase 1: Pix chave/QR estático, TED e TEF. Fase 2 soma boleto e Pix dinâmico/automático.</small>
         </label>
@@ -67,7 +67,7 @@
             <input id="startDate" type="date" value="2027-08-02" min="2027-01-01" max="2033-12-31">
           </label>
           <label class="field">
-            <span>Dias simulados (1–365)</span>
+            <span>Dias simulados (1 a 365)</span>
             <input id="days" type="number" min="1" max="365" value="90">
           </label>
           <label class="field">
@@ -117,7 +117,7 @@
       <div class="kpis" id="kpis"></div>
 
       <div class="card chart-card">
-        <h2>Caixa dia a dia — com vs. sem split</h2>
+        <h2>Caixa dia a dia: com vs. sem split</h2>
         <p class="chart-sub">A área entre as linhas é o rombo: o caixa que some do dia do pagamento até o vencimento da guia.</p>
         <canvas id="chart" width="900" height="380" aria-label="Gráfico do caixa dia a dia"></canvas>
         <div class="legend">
@@ -154,7 +154,7 @@
   </main>
 
   <footer class="footer">
-    <p>caixa-split · dados tributários versionados em <code>data/tax-rates.json</code> (v2027.1) · API em <a href="/openapi.json">/openapi.json</a> · Simulação informativa — confirme com o seu contador.</p>
+    <p>caixa-split · dados tributários versionados em <code>data/tax-rates.json</code> (v2027.1) · API em <a href="/openapi.json">/openapi.json</a> · Simulação informativa, confirme com o seu contador.</p>
   </footer>
 
   <script src="/panel/app.js"></script>

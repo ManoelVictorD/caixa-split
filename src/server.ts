@@ -236,7 +236,7 @@ export function buildApp(options: BuildAppOptions = {}): BuiltApp {
         description:
           "Simulador de caixa com split payment da reforma tributária (LC 214/2025). " +
           "Mostra dia a dia quanto de caixa a empresa precisa antes do split chegar. " +
-          "Simulador informativo — não é consultoria tributária. Confirme com o seu contador.",
+          "Simulador informativo, não é consultoria tributária. Confirme com o seu contador.",
       },
       servers: [{ url: `http://localhost:${config.port}`, description: "Local" }],
       components: {

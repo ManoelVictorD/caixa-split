@@ -3,7 +3,7 @@
   "info": {
     "title": "caixa-split",
     "version": "1.0.0",
-    "description": "Simulador de caixa com split payment da reforma tributária (LC 214/2025). Mostra dia a dia quanto de caixa a empresa precisa antes do split chegar. Simulador informativo — não é consultoria tributária. Confirme com o seu contador."
+    "description": "Simulador de caixa com split payment da reforma tributária (LC 214/2025). Mostra dia a dia quanto de caixa a empresa precisa antes do split chegar. Simulador informativo, não é consultoria tributária. Confirme com o seu contador."
   },
   "components": {
     "securitySchemes": {
@@ -60,7 +60,7 @@
         "tags": [
           "referência"
         ],
-        "description": "Dados de referência da reforma tributária usados pela simulação. Editáveis em data/tax-rates.json — nunca fixos no código.",
+        "description": "Dados de referência da reforma tributária usados pela simulação. Editáveis em data/tax-rates.json, nunca fixos no código.",
         "responses": {
           "200": {
             "description": "Default Response",
