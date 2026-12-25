@@ -41,3 +41,22 @@
   que impede a volta — A69, lição para a baseline) e THREAT-MODEL atualizado
   na mesma passada (baseline viva). MTTD/MTTR registrados quando houver
   incidente real ou simulado (A64).
+
+## Comando de incidente (ESP-10, 2026-12-25)
+
+Referencia: Google SRE Workbook, gestao de incidente com papeis nomeados.
+Cenario deste projeto: API do simulador de split payment fora do ar, calculo de retencao errado publicado ou chave de API vazada.
+
+- **Comandante do incidente:** Manoel Victor Duarte, mantenedor. Decide
+  conter, reverter ou despublicar, e declara o fim do incidente. Se ele
+  estiver indisponivel, ninguem publica correcao em nome do projeto: o
+  estado seguro e conter e aguardar, nunca improvisar publicacao.
+- **Operacoes:** quem executa a contencao e a correcao, hoje o proprio
+  mantenedor com apoio da Poti. Registra cada acao com horario e HEAD.
+- **Comunicacao:** quem avisa quem reportou e, se houver dado de terceiro
+  envolvido, prepara a comunicacao devida. Hoje o mantenedor, pelo canal
+  do `SECURITY.md`, sem prometer prazo que nao possa cumprir.
+- **Documento vivo do estado:** uma unica nota do incidente com sintoma,
+  alcance, decisoes, horarios e HEAD afetado e corrigido, atualizada a
+  cada mudanca de estado ate o encerramento. Sem documento vivo, o
+  incidente nao esta sob comando.

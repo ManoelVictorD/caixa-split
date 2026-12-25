@@ -112,3 +112,40 @@ Procedimento de incidente deste projeto em [`docs/RUNBOOK.md`](RUNBOOK.md): sint
   carregada fora de import (leitura do arquivo em `node_modules` ou
   `requireTools`), uso real que o knip não enxerga. Nenhum achado foi
   silenciado sem justificativa e o gate não foi enfraquecido.
+
+## ESP-08 a ESP-14, passada de 2026-12-25 (baseline A175)
+
+HEAD base conferido local e remoto antes da aplicacao: `797fe1705264d490565458f2277e24c81a256278`.
+Veredito por disciplina, com referencia, decisao e evidencia. N/A so por
+superficie inexistente nomeada, nunca por improbabilidade.
+
+- **ESP-08 Abertura externa validada: N/A.** Sem aplicativo desktop e sem
+  Electron neste repositorio, nao ha `shell.openExternal` nem abertura de
+  destino externo pelo sistema operacional para validar. Referencia da
+  pratica: documentacao de seguranca do Electron.
+- **ESP-09 Divulgacao de vulnerabilidade IoT: N/A.** sem firmware e sem aparelho IoT: API e painel web.
+- **ESP-10 Comando de incidente: PASSA.** Secao de comando de incidente
+  com comandante, operacoes e comunicacao nomeados e documento vivo do
+  estado acrescentada a `INCIDENT-RESPONSE.md`, especifica do cenario deste projeto.
+  Referencia: Google SRE Workbook.
+- **ESP-11 Injecao no cabecalho Host: PASSA.** servidor Fastify proprio com cache e respostas absolutas possiveis; teste novo de injecao no cabecalho Host em `tests/host-esp11.test.ts` prova que Host forjado nao e refletido nem muda a resposta.
+  Referencia: OWASP WSTG-INPV-17.
+- **ESP-12 Configuracao segura por padrao: PASSA.** Linha de base por
+  ajuste conferida contra o codigo nesta data, na tabela abaixo.
+  Referencia: NIST SSDF PW.9.
+- **ESP-13 Direitos do titular sem custo: PASSA.** Secao de direitos do
+  artigo 18 da LGPD com canal nomeado, sem custo e registro acrescentada
+  a `PRIVACY.md`, especifica do dado deste projeto.
+- **ESP-14 Tabela de decisao: PASSA.** Teste executavel novo em
+  `tests/tabela-decisao-esp14.test.ts` exercendo as colunas viaveis da regra central: cobertura de metodo de pagamento por fase do split e validade da fase (`simulate`).
+  Cobertura medida pelas colunas da tabela declarada no proprio teste,
+  sem coluna viavel de fora. Referencia: ISTQB, tecnica de tabela de
+  decisao, secao 4.2.3.
+
+### Linha de base de configuracao segura por padrao (ESP-12)
+
+| Ajuste | Valor por padrao conferido | Motivo |
+| --- | --- | --- |
+| CSP do painel (`src/panel/index.html`) | `default-src 'self'; script-src 'self'; connect-src 'self'; object-src 'none'; form-action 'none'` | painel so fala com a propria API |
+| Cabecalhos da API (`src/server.ts`) | `@fastify/helmet` ativo, com CSP, `nosniff`, `DENY` e HSTS conferidos em `tests/api.test.ts` | cabecalho seguro por padrao no servidor |
+| Limites do servidor | corpo ate 1.048.576 bytes, limite de requisicoes configuravel e chave de API com minimo de 32 caracteres gerada com arquivo 0600 quando ausente | falha fechada sem chave fraca |
