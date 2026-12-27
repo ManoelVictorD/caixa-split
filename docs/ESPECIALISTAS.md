@@ -149,3 +149,18 @@ superficie inexistente nomeada, nunca por improbabilidade.
 | CSP do painel (`src/panel/index.html`) | `default-src 'self'; script-src 'self'; connect-src 'self'; object-src 'none'; form-action 'none'` | painel so fala com a propria API |
 | Cabecalhos da API (`src/server.ts`) | `@fastify/helmet` ativo, com CSP, `nosniff`, `DENY` e HSTS conferidos em `tests/api.test.ts` | cabecalho seguro por padrao no servidor |
 | Limites do servidor | corpo ate 1.048.576 bytes, limite de requisicoes configuravel e chave de API com minimo de 32 caracteres gerada com arquivo 0600 quando ausente | falha fechada sem chave fraca |
+
+## ESP-15 a ESP-21 em 2026-12-27
+
+Conferencia das sete praticas no simulador de caixa com split payment.
+O painel nao mostra imagem de conteudo, entao imagem responsiva nao tem
+superficie (ESP-15 N/A). O titulo da pagina nomeia o simulador e o
+regime de divisao (ESP-16). A varredura de capturas vazias voltou limpa,
+inclusive nos scripts de acessibilidade e qualidade visual (ESP-17). O
+.env.example que ja existia foi completado com endereco de escuta,
+variaveis de verificacao e marcas da plataforma, que eram lidas sem
+documentacao (ESP-18). A revisao de dependencias no pull request
+reprova severidade alta, conferida no texto do workflow (ESP-19). Sem
+monitoramento proprio, o SLO registrou o criterio de chamado a partir
+de CI e relato, preso a divisao errada do recolhimento (ESP-20). As
+aliquotas vem de tabela versionada, nao de modelo (ESP-21 N/A).
