@@ -180,6 +180,7 @@ export function resolveGeneratedApiKey(config: AppConfig): {
       if (race !== "") {
         throw new Error(
           `Chave guardada em ${keyPath} é curta demais (mínimo ${API_KEY_MIN_LENGTH} caracteres).`,
+          { cause: err },
         );
       }
       unlinkSync(keyPath);
